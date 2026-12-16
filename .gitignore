@@ -1,0 +1,22 @@
+# 构建产物
+build/
+dist/
+out/
+target/
+
+# 依赖
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# 系统
+.DS_Store
+Thumbs.db
+*.log

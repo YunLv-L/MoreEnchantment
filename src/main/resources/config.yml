@@ -1,0 +1,108 @@
+# ============================================================
+#  MoreEnchantment - 自定义附魔配置
+#  Paper 1.20.1 / 作者: YunLv_L
+#  修改后执行 /moreenchant reload 即可热重载（附魔属性立即生效）
+# ============================================================
+
+settings:
+  # 自定义附魔在 lore 中的前缀（& 会被转换成 §）
+  lore-prefix: "&7✦ "
+  # 潜行 + 右键时，副手书应用到主手物品；是否消耗附魔书
+  consume-book-on-interact: true
+
+# 附魔书的来源（三处独立的随机概率，0 表示关闭）
+sources:
+  enchanting-table:
+    enabled: true
+    # 在附魔台附魔完成后，额外附加一个自定义附魔的概率
+    chance: 0.25
+    # 附魔台最多给到几级
+    max-level: 1
+  villager-trade:
+    enabled: true
+    #  librarian 图书管理员生成新交易时，替换为自定义附魔书的概率
+    chance: 0.20
+    min-price: 8
+    max-price: 32
+  chest-loot:
+    enabled: true
+    # 自然生成箱子中追加一本自定义附魔书的概率
+    chance: 0.10
+
+# ============================================================
+#  附魔列表：每项都可单独 enabled: false 关闭
+#  数值项均为「每一级」的参数，实际效果 = 数值 × 等级
+# ============================================================
+
+enchantments:
+  # 武器：造成伤害的一定比例治疗自己
+  lifesteal:
+    enabled: true
+    heal-percent: 0.08
+  # 武器：概率造成额外倍率伤害
+  crit:
+    enabled: true
+    chance-per-level: 0.08
+    multiplier: 1.8
+  # 武器：概率召唤落雷并附加魔法伤害
+  thunder:
+    enabled: true
+    chance-per-level: 0.10
+    bonus-damage: 3.0
+  # 武器：概率使目标中毒
+  poison:
+    enabled: true
+    chance-per-level: 0.12
+    duration-ticks: 80
+  # 护甲：概率完全免疫本次伤害
+  dodge:
+    enabled: true
+    chance-per-level: 0.06
+  # 护甲：将受到伤害的一定比例反弹给攻击者
+  reflect:
+    enabled: true
+    percent-per-level: 0.03
+  # 护甲：致命伤害时免死，保留 1 点生命
+  guardian:
+    enabled: true
+    cooldown-seconds: 300
+  # 弓：箭矢命中点产生爆炸
+  explosive:
+    enabled: true
+    power-per-level: 0.6
+  # 弓：箭矢在空中自动追踪附近目标
+  homing:
+    enabled: true
+    turn-per-level: 0.06
+    range: 14
+  # 工具：连锁破坏相邻同种方块（矿石 / 原木）
+  chainmine:
+    enabled: true
+    blocks-per-level: 8
+    max-blocks: 48
+  # 工具：掉落物自动熔炼（按原版熔炉配方）
+  autosmelt:
+    enabled: true
+  # 工具：掉落物直接进入背包
+  telepathy:
+    enabled: true
+  # 工具：持有工具时获得的经验额外提升
+  expboost:
+    enabled: true
+    percent-per-level: 0.2
+  # 工具：掉落物有概率翻倍
+  fortune:
+    enabled: true
+    chance-per-level: 0.10
+
+messages:
+  prefix: "&8[&bMoreEnchantment&8] &r"
+  no-permission: "&c你没有权限执行这个命令。"
+  player-only: "&c该命令只能由玩家执行。"
+  unknown-enchant: "&c未知附魔: &e%id%"
+  invalid-target: "&c附魔 &e%enchant% &c不能应用到该物品上。"
+  max-level: "&c该物品的 &e%enchant% &c已经达到最高等级。"
+  applied: "&a已将 &e%enchant% %level% &a应用到物品上。"
+  book-received: "&a已获得附魔书: &e%enchant% %level%"
+  reloaded: "&a配置已重载。"
+  lore-description: true
