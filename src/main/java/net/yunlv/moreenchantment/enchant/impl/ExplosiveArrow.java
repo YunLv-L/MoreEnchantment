@@ -1,16 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Location
- *  org.bukkit.Sound
- *  org.bukkit.World
- *  org.bukkit.entity.Arrow
- *  org.bukkit.entity.Entity
- *  org.bukkit.entity.LivingEntity
- *  org.bukkit.entity.Player
- *  org.bukkit.event.entity.EntityDamageByEntityEvent
- */
 package net.yunlv.moreenchantment.enchant.impl;
 
 import net.yunlv.moreenchantment.MoreEnchantment;
@@ -28,12 +15,12 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 public final class ExplosiveArrow
 extends CustomEnchant {
     public ExplosiveArrow(MoreEnchantment plugin) {
-        super(plugin, "explosive", "\u7206\u88c2\u7bad", EnchantTarget.BOW, 3);
+        super(plugin, "explosive", "爆裂箭", EnchantTarget.BOW, 3);
     }
 
     @Override
     public String describe(int level) {
-        return "\u7bad\u77e2\u547d\u4e2d\u65f6\u4ea7\u751f\u5a01\u529b " + String.format("%.1f", this.num("power-per-level", 0.6) * (double)level) + " \u7684\u7206\u70b8\uff08\u4e0d\u7834\u574f\u65b9\u5757\uff09";
+        return "箭矢命中时产生威力 " + String.format("%.1f", this.num("power-per-level", 0.6) * (double)level) + " 的爆炸（不破坏方块）";
     }
 
     @Override

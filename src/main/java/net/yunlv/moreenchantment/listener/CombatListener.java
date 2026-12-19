@@ -1,23 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.entity.Arrow
- *  org.bukkit.entity.Entity
- *  org.bukkit.entity.LivingEntity
- *  org.bukkit.entity.Player
- *  org.bukkit.entity.Projectile
- *  org.bukkit.event.EventHandler
- *  org.bukkit.event.EventPriority
- *  org.bukkit.event.Listener
- *  org.bukkit.event.entity.EntityDamageByEntityEvent
- *  org.bukkit.event.entity.EntityDamageEvent
- *  org.bukkit.event.entity.ProjectileLaunchEvent
- *  org.bukkit.event.player.PlayerExpChangeEvent
- *  org.bukkit.inventory.ItemStack
- *  org.bukkit.persistence.PersistentDataHolder
- *  org.bukkit.projectiles.ProjectileSource
- */
 package net.yunlv.moreenchantment.listener;
 
 import java.util.Map;

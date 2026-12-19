@@ -1,16 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Bukkit
- *  org.bukkit.ChatColor
- *  org.bukkit.command.CommandExecutor
- *  org.bukkit.command.PluginCommand
- *  org.bukkit.command.TabCompleter
- *  org.bukkit.event.Listener
- *  org.bukkit.plugin.Plugin
- *  org.bukkit.plugin.java.JavaPlugin
- */
 package net.yunlv.moreenchantment;
 
 import net.yunlv.moreenchantment.command.MoreEnchantCommand;
@@ -55,7 +42,7 @@ extends JavaPlugin {
             pluginCommand.setTabCompleter((TabCompleter)command);
         }
         this.homingArrows.start();
-        this.getLogger().info("\u5df2\u52a0\u8f7d " + this.registry.all().size() + " \u4e2a\u81ea\u5b9a\u4e49\u9644\u9b54\u3002");
+        this.getLogger().info("已加载 " + this.registry.all().size() + " 个自定义附魔。");
     }
 
     public void onDisable() {

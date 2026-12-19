@@ -1,6 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package net.yunlv.moreenchantment.util;
 
 import java.util.Map;

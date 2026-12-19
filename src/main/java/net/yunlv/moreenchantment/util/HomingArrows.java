@@ -1,23 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Bukkit
- *  org.bukkit.Location
- *  org.bukkit.Particle
- *  org.bukkit.entity.ArmorStand
- *  org.bukkit.entity.Arrow
- *  org.bukkit.entity.Entity
- *  org.bukkit.entity.LivingEntity
- *  org.bukkit.entity.Player
- *  org.bukkit.entity.Projectile
- *  org.bukkit.event.EventHandler
- *  org.bukkit.event.Listener
- *  org.bukkit.event.entity.ProjectileHitEvent
- *  org.bukkit.plugin.Plugin
- *  org.bukkit.scheduler.BukkitTask
- *  org.bukkit.util.Vector
- */
 package net.yunlv.moreenchantment.util;
 
 import java.util.HashMap;

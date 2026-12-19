@@ -1,14 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Particle
- *  org.bukkit.entity.Entity
- *  org.bukkit.entity.LivingEntity
- *  org.bukkit.entity.Player
- *  org.bukkit.event.entity.EntityDamageByEntityEvent
- *  org.bukkit.event.entity.EntityDamageEvent
- */
 package net.yunlv.moreenchantment.enchant.impl;
 
 import net.yunlv.moreenchantment.MoreEnchantment;
@@ -26,13 +15,13 @@ extends CustomEnchant {
     private boolean reflecting;
 
     public Reflect(MoreEnchantment plugin) {
-        super(plugin, "reflect", "\u8346\u68d8\u53cd\u4f24", EnchantTarget.ARMOR, 3);
+        super(plugin, "reflect", "荆棘反伤", EnchantTarget.ARMOR, 3);
     }
 
     @Override
     public String describe(int level) {
         double percent = this.num("percent-per-level", 0.03) * (double)level;
-        return "\u53d7\u5230\u4f24\u5bb3\u7684 " + Math.round(percent * 100.0) + "% \u53cd\u5f39\u7ed9\u653b\u51fb\u8005";
+        return "受到伤害的 " + Math.round(percent * 100.0) + "% 反弹给攻击者";
     }
 
     /*

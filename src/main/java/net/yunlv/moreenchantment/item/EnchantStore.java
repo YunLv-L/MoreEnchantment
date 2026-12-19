@@ -1,17 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.ChatColor
- *  org.bukkit.Material
- *  org.bukkit.NamespacedKey
- *  org.bukkit.inventory.ItemStack
- *  org.bukkit.inventory.meta.ItemMeta
- *  org.bukkit.persistence.PersistentDataContainer
- *  org.bukkit.persistence.PersistentDataHolder
- *  org.bukkit.persistence.PersistentDataType
- *  org.bukkit.plugin.Plugin
- */
 package net.yunlv.moreenchantment.item;
 
 import java.util.ArrayList;
@@ -100,28 +86,28 @@ public final class EnchantStore {
             }
             sb.append(entry.getKey()).append(BOOK_SEPARATOR).append(entry.getValue());
         }
-        container.set(this.enchantKey, PersistentDataType.STRING, (Object)sb.toString());
+        container.set(this.enchantKey, PersistentDataType.STRING, sb.toString());
     }
 
     public int level(ItemStack item, String id) {
         return this.read(item).getOrDefault(id, 0);
     }
 
-    public boolean apply(ItemStack item, String id, int level) {
+    public boolean setLevel(ItemStack item, String id, int level) {
         CustomEnchant enchant = this.plugin.registry().get(id);
         if (enchant == null || item == null) {
             return false;
         }
-        if (!enchant.target().accepts(item)) {
+        if (level > 0 && !enchant.target().accepts(item)) {
             return false;
         }
         Map<String, Integer> data = this.read(item);
-        int current = data.getOrDefault(enchant.id(), 0);
         int capped = Math.min(level, enchant.maxLevel());
-        if (current >= enchant.maxLevel() || capped <= current) {
-            return false;
+        if (capped <= 0) {
+            data.remove(enchant.id());
+        } else {
+            data.put(enchant.id(), capped);
         }
-        data.put(enchant.id(), capped);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             return false;
@@ -130,6 +116,37 @@ public final class EnchantStore {
         item.setItemMeta(meta);
         this.refreshLore(item);
         return true;
+    }
+
+    public boolean apply(ItemStack item, String id, int level) {
+        CustomEnchant enchant = this.plugin.registry().get(id);
+        if (enchant == null || item == null) {
+            return false;
+        }
+        int current = this.level(item, enchant.id());
+        int capped = Math.min(level, enchant.maxLevel());
+        if (capped <= current) {
+            return false;
+        }
+        return this.setLevel(item, enchant.id(), capped);
+    }
+
+    public void clear(ItemStack item) {
+        if (item == null || item.getType() == Material.AIR) {
+            return;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (meta == null) {
+            return;
+        }
+        PersistentDataContainer container = meta.getPersistentDataContainer();
+        container.remove(this.enchantKey);
+        String stored = (String)container.get(this.baseLoreKey, PersistentDataType.STRING);
+        container.remove(this.baseLoreKey);
+        if (stored != null) {
+            meta.setLore(this.decode(stored));
+        }
+        item.setItemMeta(meta);
     }
 
     public Map<String, Integer> armourLevels(ItemStack[] armour) {
@@ -147,7 +164,7 @@ public final class EnchantStore {
     }
 
     private String prefix() {
-        return ChatColor.translateAlternateColorCodes((char)'&', (String)this.plugin.getConfig().getString("settings.lore-prefix", "&7\u2726 "));
+        return ChatColor.translateAlternateColorCodes((char)'&', (String)this.plugin.getConfig().getString("settings.lore-prefix", "&7✦ "));
     }
 
     private String plainPrefix() {
@@ -170,17 +187,21 @@ public final class EnchantStore {
         } else {
             base = new ArrayList<String>(meta.hasLore() && meta.getLore() != null ? meta.getLore() : List.of());
             base.removeIf(this::isCustomLine);
-            container.set(this.baseLoreKey, PersistentDataType.STRING, (Object)this.encode(base));
+            container.set(this.baseLoreKey, PersistentDataType.STRING, this.encode(base));
         }
         Map<String, Integer> data = this.read(meta.getPersistentDataContainer());
         ArrayList<String> lore = new ArrayList<String>(base);
         if (!data.isEmpty() && !lore.isEmpty()) {
             lore.add("");
         }
+        boolean showDescription = this.plugin.flag("settings.lore-description", true);
+        String descriptionFormat = ChatColor.translateAlternateColorCodes((char)'&', (String)this.plugin.getConfig().getString("settings.lore-description-format", "&8  └ &7%description%"));
         for (Map.Entry<String, Integer> entry : data.entrySet()) {
             CustomEnchant enchant = this.plugin.registry().get(entry.getKey());
             String name = enchant != null ? enchant.display() : entry.getKey();
-            lore.add(this.prefix() + "\u00a7b" + name + " " + Roman.of(entry.getValue()));
+            lore.add(this.prefix() + "§b" + name + " " + Roman.of(entry.getValue()));
+            if (!showDescription || enchant == null) continue;
+            lore.add(descriptionFormat.replace("%description%", enchant.describe(entry.getValue())));
         }
         meta.setLore(lore);
         item.setItemMeta(meta);
@@ -191,7 +212,7 @@ public final class EnchantStore {
             return false;
         }
         String plain = ChatColor.stripColor((String)line);
-        return plain.startsWith(this.plainPrefix());
+        return plain.startsWith(this.plainPrefix()) || plain.trim().startsWith("└");
     }
 
     private String encode(List<String> lines) {
@@ -220,18 +241,18 @@ public final class EnchantStore {
         if (meta == null) {
             return null;
         }
-        meta.setDisplayName("\u00a7d\u9644\u9b54\u4e66 \u00a77\u00b7 \u00a7b" + enchant.display() + " " + Roman.of(capped));
-        ArrayList<Object> lore = new ArrayList<Object>();
-        lore.add("\u00a78\u9002\u7528: \u00a77" + enchant.target().displayName());
+        meta.setDisplayName("§d附魔书 §7· §b" + enchant.display() + " " + Roman.of(capped));
+        ArrayList<String> lore = new ArrayList<String>();
+        lore.add("§8适用: §7" + enchant.target().displayName());
         for (String line : EnchantStore.wrap(enchant.describe(capped), 30)) {
-            lore.add("\u00a77" + line);
+            lore.add("§7" + line);
         }
         lore.add("");
-        lore.add("\u00a78\u00a7o\u94c1\u7827: \u4e66\u653e\u7b2c\u4e8c\u683c\uff0c\u7269\u54c1\u653e\u7b2c\u4e00\u683c");
-        lore.add("\u00a78\u00a7o\u6216\u6f5c\u884c\u53f3\u952e\uff0c\u5e94\u7528\u5230\u4e3b\u624b\u7269\u54c1");
-        lore.add("\u00a78\u00a7oMoreEnchantment v" + this.plugin.getDescription().getVersion());
+        lore.add("§8§o铁砧: 书和物品放入两格即可");
+        lore.add("§8§o或潜行右键，应用到主手物品");
+        lore.add("§8§oMoreEnchantment v" + this.plugin.getDescription().getVersion());
         meta.setLore(lore);
-        meta.getPersistentDataContainer().set(this.bookKey, PersistentDataType.STRING, (Object)(enchant.id() + BOOK_SEPARATOR + capped));
+        meta.getPersistentDataContainer().set(this.bookKey, PersistentDataType.STRING, (enchant.id() + BOOK_SEPARATOR + capped));
         book.setItemMeta(meta);
         return book;
     }

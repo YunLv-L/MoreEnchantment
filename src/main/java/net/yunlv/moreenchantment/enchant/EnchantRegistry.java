@@ -1,9 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.enchant;
 
 import java.util.ArrayList;

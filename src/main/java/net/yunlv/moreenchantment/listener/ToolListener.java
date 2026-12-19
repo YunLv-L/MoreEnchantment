@@ -1,18 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.GameMode
- *  org.bukkit.block.Block
- *  org.bukkit.block.Container
- *  org.bukkit.entity.Entity
- *  org.bukkit.entity.Player
- *  org.bukkit.event.EventHandler
- *  org.bukkit.event.EventPriority
- *  org.bukkit.event.Listener
- *  org.bukkit.event.block.BlockBreakEvent
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.listener;
 
 import java.util.ArrayList;
@@ -105,7 +90,7 @@ implements Listener {
         for (ItemStack drop : drops) {
             if (drop == null || drop.getType().isAir() || drop.getAmount() <= 0) continue;
             if (telepathy) {
-                HashMap leftover = player.getInventory().addItem(new ItemStack[]{drop});
+                HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(new ItemStack[]{drop});
                 for (ItemStack rest : leftover.values()) {
                     block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.5, 0.5), rest);
                 }

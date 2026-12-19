@@ -1,16 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.block.Block
- *  org.bukkit.entity.Arrow
- *  org.bukkit.entity.LivingEntity
- *  org.bukkit.entity.Player
- *  org.bukkit.event.entity.EntityDamageByEntityEvent
- *  org.bukkit.event.entity.EntityDamageEvent
- *  org.bukkit.event.player.PlayerExpChangeEvent
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.enchant;
 
 import java.util.List;

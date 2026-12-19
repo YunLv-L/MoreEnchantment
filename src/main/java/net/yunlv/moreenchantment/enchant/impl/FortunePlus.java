@@ -1,11 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.block.Block
- *  org.bukkit.entity.Player
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.enchant.impl;
 
 import java.util.ArrayList;
@@ -21,13 +13,13 @@ import org.bukkit.inventory.ItemStack;
 public final class FortunePlus
 extends CustomEnchant {
     public FortunePlus(MoreEnchantment plugin) {
-        super(plugin, "fortune", "\u5e78\u8fd0\u77ff\u5de5", EnchantTarget.TOOL, 3);
+        super(plugin, "fortune", "幸运矿工", EnchantTarget.TOOL, 3);
     }
 
     @Override
     public String describe(int level) {
         double chance = Math.min(1.0, this.num("chance-per-level", 0.1) * (double)level);
-        return "\u6bcf\u4efd\u6389\u843d\u7269\u6709 " + Math.round(chance * 100.0) + "% \u6982\u7387\u7ffb\u500d";
+        return "每份掉落物有 " + Math.round(chance * 100.0) + "% 概率翻倍";
     }
 
     @Override

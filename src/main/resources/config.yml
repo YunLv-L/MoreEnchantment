@@ -7,8 +7,18 @@
 settings:
   # 自定义附魔在 lore 中的前缀（& 会被转换成 §）
   lore-prefix: "&7✦ "
+  # 是否在物品 lore 里直接显示附魔说明（每条附魔下面一行，数值随等级实时变化）
+  lore-description: true
+  # 说明行的格式，%description% 会被替换成实际说明
+  lore-description-format: "&8  └ &7%description%"
   # 潜行 + 右键时，副手书应用到主手物品；是否消耗附魔书
   consume-book-on-interact: true
+  # 铁砧每贴一本书消耗的经验等级（0 = 免费，同时不会出现「过于昂贵」）
+  anvil-level-cost: 0
+  # 砂轮是否支持剥离自定义附魔（原版砂轮不认识 NBT 附魔）
+  grindstone-support: true
+  # 砂轮剥离后是否把附魔书退还给玩家
+  grindstone-returns-books: true
 
 # 附魔书的来源（三处独立的随机概率，0 表示关闭）
 sources:
@@ -103,6 +113,6 @@ messages:
   invalid-target: "&c附魔 &e%enchant% &c不能应用到该物品上。"
   max-level: "&c该物品的 &e%enchant% &c已经达到最高等级。"
   applied: "&a已将 &e%enchant% %level% &a应用到物品上。"
+  not-upgraded: "&c这本书的等级不高于物品当前等级，没有变化。"
   book-received: "&a已获得附魔书: &e%enchant% %level%"
   reloaded: "&a配置已重载。"
-  lore-description: true

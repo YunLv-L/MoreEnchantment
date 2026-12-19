@@ -1,16 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Bukkit
- *  org.bukkit.Material
- *  org.bukkit.command.Command
- *  org.bukkit.command.CommandExecutor
- *  org.bukkit.command.CommandSender
- *  org.bukkit.command.TabCompleter
- *  org.bukkit.entity.Player
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.command;
 
 import java.util.ArrayList;
@@ -73,22 +60,22 @@ TabCompleter {
     }
 
     private void help(CommandSender sender, String label) {
-        sender.sendMessage("\u00a78\u00a7m                                       ");
-        sender.sendMessage("\u00a7bMoreEnchantment \u00a77\u81ea\u5b9a\u4e49\u9644\u9b54");
-        sender.sendMessage("\u00a7e/" + label + " list \u00a77\u5217\u51fa\u6240\u6709\u9644\u9b54");
-        sender.sendMessage("\u00a7e/" + label + " book <\u9644\u9b54> [\u7b49\u7ea7] [\u73a9\u5bb6] \u00a77\u83b7\u5f97\u9644\u9b54\u4e66");
-        sender.sendMessage("\u00a7e/" + label + " apply <\u9644\u9b54> [\u7b49\u7ea7] \u00a77\u5e94\u7528\u5230\u4e3b\u624b\u7269\u54c1");
-        sender.sendMessage("\u00a7e/" + label + " reload \u00a77\u91cd\u8f7d\u914d\u7f6e");
-        sender.sendMessage("\u00a77\u5e94\u7528\u65b9\u5f0f: \u94c1\u7827(\u4e66+\u7269\u54c1) / \u6f5c\u884c\u53f3\u952e(\u526f\u624b\u4e66+\u4e3b\u624b\u7269\u54c1)");
-        sender.sendMessage("\u00a78\u00a7m                                       ");
+        sender.sendMessage("§8§m                                       ");
+        sender.sendMessage("§bMoreEnchantment §7自定义附魔");
+        sender.sendMessage("§e/" + label + " list §7列出所有附魔");
+        sender.sendMessage("§e/" + label + " book <附魔> [等级] [玩家] §7获得附魔书");
+        sender.sendMessage("§e/" + label + " apply <附魔> [等级] §7应用到主手物品");
+        sender.sendMessage("§e/" + label + " reload §7重载配置");
+        sender.sendMessage("§7应用方式: 铁砧(书+物品) / 潜行右键(副手书+主手物品)");
+        sender.sendMessage("§8§m                                       ");
     }
 
     private void list(CommandSender sender) {
-        sender.sendMessage("\u00a7b\u5171 " + this.plugin.registry().all().size() + " \u4e2a\u81ea\u5b9a\u4e49\u9644\u9b54\uff1a");
+        sender.sendMessage("§b共 " + this.plugin.registry().all().size() + " 个自定义附魔：");
         for (CustomEnchant enchant : this.plugin.registry().all()) {
-            String state = enchant.enabled() ? "\u00a7a\u542f\u7528" : "\u00a7c\u7981\u7528";
-            sender.sendMessage(" \u00a78\u00b7 \u00a7b" + enchant.display() + " \u00a77(" + enchant.id() + ") \u00a78[" + enchant.target().displayName() + "] \u00a77\u6700\u9ad8 " + Roman.of(enchant.maxLevel()) + " " + state);
-            sender.sendMessage("   \u00a78" + enchant.describe(enchant.maxLevel()));
+            String state = enchant.enabled() ? "§a启用" : "§c禁用";
+            sender.sendMessage(" §8· §b" + enchant.display() + " §7(" + enchant.id() + ") §8[" + enchant.target().displayName() + "] §7最高 " + Roman.of(enchant.maxLevel()) + " " + state);
+            sender.sendMessage("   §8" + enchant.describe(enchant.maxLevel()));
         }
     }
 
@@ -96,7 +83,7 @@ TabCompleter {
         ItemStack book;
         Player target;
         if (args.length < 2) {
-            sender.sendMessage("\u00a7c\u7528\u6cd5: /" + label + " book <\u9644\u9b54> [\u7b49\u7ea7] [\u73a9\u5bb6]");
+            sender.sendMessage("§c用法: /" + label + " book <附魔> [等级] [玩家]");
             return;
         }
         CustomEnchant enchant = this.plugin.registry().get(args[1]);
@@ -119,26 +106,26 @@ TabCompleter {
         if (playerName != null) {
             target = Bukkit.getPlayerExact(playerName);
             if (target == null) {
-                sender.sendMessage("\u00a7c\u73a9\u5bb6\u4e0d\u5728\u7ebf: " + playerName);
+                sender.sendMessage("§c玩家不在线: " + playerName);
                 return;
             }
         } else if (sender instanceof Player) {
             Player player;
             target = player = (Player)sender;
         } else {
-            sender.sendMessage("\u00a7c\u63a7\u5236\u53f0\u5fc5\u987b\u6307\u5b9a\u73a9\u5bb6: /" + label + " book " + enchant.id() + " " + level + " <\u73a9\u5bb6>");
+            sender.sendMessage("§c控制台必须指定玩家: /" + label + " book " + enchant.id() + " " + level + " <玩家>");
             return;
         }
         if ((book = this.plugin.store().createBook(enchant.id(), Math.max(1, level))) == null) {
             return;
         }
-        HashMap leftover = target.getInventory().addItem(new ItemStack[]{book});
+        HashMap<Integer, ItemStack> leftover = target.getInventory().addItem(new ItemStack[]{book});
         for (ItemStack rest : leftover.values()) {
             target.getWorld().dropItemNaturally(target.getLocation(), rest);
         }
         target.sendMessage(this.plugin.message("book-received").replace("%enchant%", enchant.display()).replace("%level%", Roman.of(Math.min(level, enchant.maxLevel()))));
         if (!target.equals(sender)) {
-            sender.sendMessage("\u00a7a\u5df2\u7ed9\u4e88 " + target.getName() + " \u9644\u9b54\u4e66 " + enchant.display());
+            sender.sendMessage("§a已给予 " + target.getName() + " 附魔书 " + enchant.display());
         }
     }
 
@@ -149,7 +136,7 @@ TabCompleter {
         }
         Player player = (Player)sender;
         if (args.length < 2) {
-            sender.sendMessage("\u00a7c\u7528\u6cd5: /" + label + " apply <\u9644\u9b54> [\u7b49\u7ea7]");
+            sender.sendMessage("§c用法: /" + label + " apply <附魔> [等级]");
             return;
         }
         CustomEnchant enchant = this.plugin.registry().get(args[1]);
@@ -159,7 +146,7 @@ TabCompleter {
         }
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType() == Material.AIR) {
-            player.sendMessage("\u00a7c\u8bf7\u624b\u6301\u8981\u9644\u9b54\u7684\u7269\u54c1\u3002");
+            player.sendMessage("§c请手持要附魔的物品。");
             return;
         }
         int level = 1;

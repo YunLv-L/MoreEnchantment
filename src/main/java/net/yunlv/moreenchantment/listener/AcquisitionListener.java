@@ -1,20 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Material
- *  org.bukkit.entity.AbstractVillager
- *  org.bukkit.entity.Villager
- *  org.bukkit.entity.Villager$Profession
- *  org.bukkit.event.EventHandler
- *  org.bukkit.event.EventPriority
- *  org.bukkit.event.Listener
- *  org.bukkit.event.enchantment.EnchantItemEvent
- *  org.bukkit.event.entity.VillagerAcquireTradeEvent
- *  org.bukkit.event.world.LootGenerateEvent
- *  org.bukkit.inventory.ItemStack
- *  org.bukkit.inventory.MerchantRecipe
- */
 package net.yunlv.moreenchantment.listener;
 
 import java.util.ArrayList;

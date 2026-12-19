@@ -1,15 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Bukkit
- *  org.bukkit.Material
- *  org.bukkit.block.Block
- *  org.bukkit.entity.Player
- *  org.bukkit.inventory.FurnaceRecipe
- *  org.bukkit.inventory.ItemStack
- *  org.bukkit.inventory.Recipe
- */
 package net.yunlv.moreenchantment.enchant.impl;
 
 import java.util.ArrayList;
@@ -33,12 +21,12 @@ extends CustomEnchant {
     private Map<Material, ItemStack> recipes;
 
     public AutoSmelt(MoreEnchantment plugin) {
-        super(plugin, "autosmelt", "\u81ea\u52a8\u7194\u70bc", EnchantTarget.TOOL, 1);
+        super(plugin, "autosmelt", "自动熔炼", EnchantTarget.TOOL, 1);
     }
 
     @Override
     public String describe(int level) {
-        return "\u65b9\u5757\u6389\u843d\u7269\u81ea\u52a8\u6309\u7194\u7089\u914d\u65b9\u7194\u70bc\uff08\u5982\u94c1\u77ff\u2192\u94c1\u952d\u3001\u539f\u6728\u2192\u6728\u70ad\uff09";
+        return "方块掉落物自动按熔炉配方熔炼（如铁矿→铁锭、原木→木炭）";
     }
 
     @Override

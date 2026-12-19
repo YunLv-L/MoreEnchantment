@@ -1,10 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.entity.Player
- *  org.bukkit.event.player.PlayerExpChangeEvent
- */
 package net.yunlv.moreenchantment.enchant.impl;
 
 import net.yunlv.moreenchantment.MoreEnchantment;
@@ -16,12 +9,12 @@ import org.bukkit.event.player.PlayerExpChangeEvent;
 public final class ExpBoost
 extends CustomEnchant {
     public ExpBoost(MoreEnchantment plugin) {
-        super(plugin, "expboost", "\u7ecf\u9a8c\u52a0\u6210", EnchantTarget.TOOL, 3);
+        super(plugin, "expboost", "经验加成", EnchantTarget.TOOL, 3);
     }
 
     @Override
     public String describe(int level) {
-        return "\u83b7\u5f97\u7684\u7ecf\u9a8c +" + Math.round(this.num("percent-per-level", 0.2) * (double)level * 100.0) + "%";
+        return "获得的经验 +" + Math.round(this.num("percent-per-level", 0.2) * (double)level * 100.0) + "%";
     }
 
     @Override

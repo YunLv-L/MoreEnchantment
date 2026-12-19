@@ -1,10 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Material
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.enchant;
 
 import org.bukkit.Material;
@@ -52,11 +45,11 @@ public enum EnchantTarget {
     public String displayName() {
         return switch (this) {
             default -> throw new IncompatibleClassChangeError();
-            case WEAPON -> "\u6b66\u5668";
-            case TOOL -> "\u5de5\u5177";
-            case ARMOR -> "\u62a4\u7532";
-            case BOW -> "\u5f13\u5f29";
-            case ANY -> "\u4efb\u610f";
+            case WEAPON -> "武器";
+            case TOOL -> "工具";
+            case ARMOR -> "护甲";
+            case BOW -> "弓弩";
+            case ANY -> "任意";
         };
     }
 }

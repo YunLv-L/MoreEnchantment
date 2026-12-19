@@ -1,13 +1,3 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  org.bukkit.Location
- *  org.bukkit.Material
- *  org.bukkit.block.Block
- *  org.bukkit.entity.Player
- *  org.bukkit.inventory.ItemStack
- */
 package net.yunlv.moreenchantment.enchant.impl;
 
 import java.util.ArrayList;
@@ -26,14 +16,14 @@ import org.bukkit.inventory.ItemStack;
 public final class ChainMine
 extends CustomEnchant {
     public ChainMine(MoreEnchantment plugin) {
-        super(plugin, "chainmine", "\u8fde\u9501\u6316\u6398", EnchantTarget.TOOL, 3);
+        super(plugin, "chainmine", "连锁挖掘", EnchantTarget.TOOL, 3);
     }
 
     @Override
     public String describe(int level) {
         int perLevel = this.integer("blocks-per-level", 8);
         int max = Math.min(this.integer("max-blocks", 48), perLevel * level);
-        return "\u7834\u574f\u77ff\u77f3/\u539f\u6728\u65f6\u8fde\u5e26\u7834\u574f " + max + " \u4e2a\u76f8\u90bb\u540c\u79cd\u65b9\u5757";
+        return "破坏矿石/原木时连带破坏 " + max + " 个相邻同种方块";
     }
 
     @Override

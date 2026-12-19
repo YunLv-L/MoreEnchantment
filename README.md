@@ -2,99 +2,145 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20%2B-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Server](https://img.shields.io/badge/Server-Paper%20%7C%20Spigot-blue?style=flat-square)](https://papermc.io/)
-[![Version](https://img.shields.io/badge/version-1.0.0-orange?style=flat-square)](https://github.com/)
+[![Version](https://img.shields.io/badge/version-1.2.0-orange?style=flat-square)](../../releases)
 
-为 Minecraft 服务器打造的自定义附魔插件：在原版附魔之外，提供一整套可配置的战斗、工具、弓与护甲附魔，附带完整的附魔书获取途径与命令行管理工具。
+给 Minecraft 服务器加一层自己的附魔：14 条自定义附魔覆盖武器、护甲、弓与工具，配套附魔书体系、三处自然获取来源、砂轮剥离与 lore 实时说明，全部数值写在 `config.yml` 里，改完 `/moreenchant reload` 即时生效。
 
-> 作者：**YunLv_L** ｜ 当前仓库版本：**1.0.0** ｜ 运行环境：Paper / Spigot 1.20+
+> 作者：**YunLv_L** ｜ 当前版本：**1.2.0** ｜ 运行环境：Paper / Spigot **1.20.1+**（`api-version: 1.20`）
 
 ---
 
 ## 一、特性
 
-- **14 条自定义附魔**，覆盖武器、工具、弓、护甲四类装备
-- **三种自然获取途径**：附魔台附加、图书管理员交易替换、战利品箱追加，概率全部可配置
-- **附魔书体系**：书在副手、潜行右键即可贴到主手物品；铁砧正常参与；砂轮可剥离并退还附魔书
-- **lore 自动标注**：物品上直接标明附魔名与等级，前缀、颜色可配置
-- **全指令管理**：`/moreenchant book|apply|list|reload`，别名 `mes`、`moench`
-- **热重载**：改完 `config.yml` 执行 `/moreenchant reload`，数值立即生效，无需重启
-- **每条附魔可单独开关**：`enabled: false` 一键禁用
+- **14 条自定义附魔**：武器 4 条、护甲 3 条、弓 2 条、工具 5 条，走 PDC（持久化数据）存储，不占用原版附魔位
+- **附魔书体系**：铁砧里把书贴到物品上，或副手持书潜行右键直接应用；铁砧经验消耗可设为 0，且不出现「过于昂贵」
+- **三处自然获取**：附魔台完成后追加、图书管理员交易替换、自然箱子追加，概率与等级上限分别可调
+- **砂轮支持**：原版砂轮不认识这类附魔，插件自己识别并剥离，可按配置把附魔书退还玩家
+- **lore 实时说明**：附魔名 + 罗马数字等级 + 随等级变化的数值说明，格式可配置，也可整体关闭
+- **热重载**：`/moreenchant reload` 重读配置，数值立即生效，不用重启
+- **逐条开关**：`enchantments.<id>.enabled: false` 单独禁用某条附魔
 
 ## 二、附魔一览
 
-| 附魔 | ID | 适用 | 最高等级 | 效果 |
-| --- | --- | --- | --- | --- |
-| 吸血 | `lifesteal` | 武器 | III | 造成伤害的 8% × 等级 转化为自身生命 |
-| 暴击 | `crit` | 武器 | III | 8% × 等级 概率造成 1.8 倍伤害 |
-| 雷霆 | `thunder` | 武器 | III | 10% × 等级 概率召唤落雷并追加 3.0 魔法伤害 |
-| 剧毒 | `poison` | 武器 | III | 12% × 等级 概率使目标中毒（4 秒） |
-| 闪避 | `dodge` | 护甲 | III | 6% × 等级 概率完全免疫本次伤害 |
-| 荆棘反伤 | `reflect` | 护甲 | III | 将受到伤害的 3% × 等级 反弹给攻击者 |
-| 守护天使 | `guardian` | 护甲 | I | 致命伤害时免死保留 1 点生命，冷却 300 秒 |
-| 爆裂箭 | `explosive` | 弓 | III | 箭矢命中点产生爆炸，威力 0.6 × 等级 |
-| 追踪箭 | `homing` | 弓 | III | 箭矢自动追踪 14 格内的目标 |
-| 连锁挖掘 | `chainmine` | 工具 | III | 连锁破坏相邻同种方块，8 × 等级，上限 48 |
-| 自动熔炼 | `autosmelt` | 工具 | I | 掉落物按原版熔炉配方自动熔炼 |
-| 心灵感应 | `telepathy` | 工具 | I | 掉落物直接进入背包 |
-| 经验加成 | `expboost` | 工具 | III | 持有工具时经验额外 +20% × 等级 |
-| 幸运矿工 | `fortune` | 工具 | III | 10% × 等级 概率使掉落物翻倍 |
+下表的数值按 `config.yml` 默认参数、**最高等级**计算；每条附魔的效果都是「每级参数 × 等级」，可自行调整。
 
-数值全部写在 `config.yml`，上表是默认值，可自行调整。
+### 武器
 
-## 三、安装
+| 附魔 | ID | 最高等级 | 效果 |
+| --- | --- | --- | --- |
+| 吸血 | `lifesteal` | III | 造成伤害的 24% 转化为自身生命值 |
+| 暴击 | `crit` | III | 24% 概率造成 1.8 倍伤害 |
+| 雷霆 | `thunder` | III | 30% 概率召唤落雷，追加 9.0 点魔法伤害 |
+| 剧毒 | `poison` | III | 36% 概率使目标中毒 6 秒（中毒 II） |
 
-1. 服务端：Paper 或 Spigot **1.20+**（`api-version: 1.20`）
-2. 把 `MoreEnchantment-x.y.z.jar` 丢进 `plugins/`
-3. 启动一次生成 `plugins/MoreEnchantment/config.yml`
-4. 按需改配置后 `/moreenchant reload`
+### 护甲
 
-## 四、指令与权限
+| 附魔 | ID | 最高等级 | 效果 |
+| --- | --- | --- | --- |
+| 闪避 | `dodge` | III | 18% 概率完全免疫本次伤害 |
+| 荆棘反伤 | `reflect` | III | 受到伤害的 9% 反弹给攻击者 |
+| 守护天使 | `guardian` | I | 致命伤害时免死并保留 1 点生命，冷却 300 秒 |
 
-| 指令 | 说明 | 权限 |
-| --- | --- | --- |
-| `/moreenchant list` | 列出全部自定义附魔及数值 | `moreenchant.admin` |
-| `/moreenchant book <附魔> <等级> [玩家]` | 发放附魔书 | `moreenchant.admin` |
-| `/moreenchant apply <附魔> <等级>` | 直接给主手物品写附魔 | `moreenchant.admin` |
-| `/moreenchant reload` | 热重载配置 | `moreenchant.admin` |
+### 弓
 
-别名：`/mes`、`/moench`。默认仅 OP 可用，可通过 `moreenchant.admin` 节点授予管理组。
+| 附魔 | ID | 最高等级 | 效果 |
+| --- | --- | --- | --- |
+| 爆裂箭 | `explosive` | III | 箭矢命中时产生威力 1.8 的爆炸（不破坏方块） |
+| 追踪箭 | `homing` | III | 箭矢自动追踪 14 格内最近的目标，转向强度 18% |
 
-## 五、配置结构
+### 工具
+
+| 附魔 | ID | 最高等级 | 效果 |
+| --- | --- | --- | --- |
+| 连锁挖掘 | `chainmine` | III | 破坏矿石 / 原木时连带破坏 24 个相邻同种方块（单次上限 48） |
+| 自动熔炼 | `autosmelt` | I | 方块掉落物按熔炉配方自动熔炼（铁矿 → 铁锭、原木 → 木炭） |
+| 心灵感应 | `telepathy` | I | 方块掉落物直接进入背包，背包满时掉落原地 |
+| 经验加成 | `expboost` | III | 获得的经验 +60% |
+| 幸运矿工 | `fortune` | III | 每份掉落物有 30% 概率翻倍 |
+
+## 三、附魔书与获取
+
+**贴书方式**
+
+- 铁砧：书与物品分放两格即可合成，经验消耗由 `settings.anvil-level-cost` 决定，默认 0（免费，也不会出现「过于昂贵」）
+- 快捷方式：副手持附魔书、潜行右键，直接应用到主手物品；是否消耗书由 `settings.consume-book-on-interact` 控制
+- 目标物品类型不匹配、或物品上该附魔已达最高等级时会被拒绝并提示
+
+**自然获取**
+
+| 来源 | 配置键 | 默认概率 | 说明 |
+| --- | --- | --- | --- |
+| 附魔台 | `sources.enchanting-table` | 25% | 附魔完成后额外附加一条自定义附魔，默认最高 I 级 |
+| 图书管理员 | `sources.villager-trade` | 20% | 生成新交易时替换为自定义附魔书，价格区间 8–32 |
+| 箱子战利品 | `sources.chest-loot` | 10% | 自然生成的箱子里追加一本附魔书 |
+
+**砂轮**：放入带自定义附魔的物品即可剥离，`grindstone-returns-books: true` 时把附魔书退还给玩家。
+
+## 四、配置结构
+
+插件首次启动生成 `plugins/MoreEnchantment/config.yml`：
 
 ```yaml
-settings:        # lore 前缀、贴书是否消耗书
-sources:         # 附魔台 / 村民交易 / 箱子战利品的出现概率
+settings:        # lore 前缀与说明格式、贴书是否消耗、铁砧经验、砂轮开关与退书
+sources:         # 附魔台 / 村民交易 / 箱子战利品的概率与等级上限
 enchantments:    # 每条附魔的开关与数值（数值 = 每级参数 × 等级）
 messages:        # 全部提示文本，支持 & 颜色码
 ```
 
-## 六、构建
+## 五、指令与权限
 
-需要 JDK 17+ 与 Paper API：
+主指令 `/moreenchant`，别名 `/me`、`/moench`，整个指令由 `moreenchant.admin` 控制（默认仅 OP）。
 
-```bash
-# 准备一份 Paper/Spigot API jar（例：paper-api-1.20.1.jar）
-javac -encoding UTF-8 -cp paper-api.jar -d build/classes $(find src/main/java -name "*.java")
-cp src/main/resources/*.yml build/classes/
-cd build/classes && jar --create --file ../../MoreEnchantment-1.0.0.jar .
+| 指令 | 说明 |
+| --- | --- |
+| `/moreenchant list` | 列出全部附魔、适用部位与最高等级数值 |
+| `/moreenchant book <附魔> [等级] [玩家]` | 给自己或指定玩家发附魔书 |
+| `/moreenchant apply <附魔> [等级]` | 把附魔直接写到主手物品 |
+| `/moreenchant reload` | 重载 `config.yml` |
+
+```text
+/lp group admin permission set moreenchant.admin true
 ```
 
-## 七、版本历史
+## 六、安装
+
+1. 服务端：Paper 或 Spigot **1.20.1+**（插件声明 `api-version: 1.20`）
+2. 把 `MoreEnchantment-1.2.0.jar` 放进 `plugins/`
+3. 启动一次生成 `plugins/MoreEnchantment/config.yml`
+4. 按需修改后执行 `/moreenchant reload`
+
+## 七、构建
+
+需要 JDK 17+ 与 Maven（`pom.xml` 已配置 Paper API 1.20.1）：
+
+```bash
+mvn -q package
+# 产物：target/MoreEnchantment-1.2.0.jar
+```
+
+不用 Maven 也可以直接编译：
+
+```bash
+javac --release 17 -encoding UTF-8 -cp paper-api.jar -d build/classes $(find src/main/java -name "*.java")
+cp src/main/resources/*.yml build/classes/
+cd build/classes && jar --create --file ../../MoreEnchantment-1.2.0.jar .
+```
+
+## 八、版本历史
 
 每个版本的详细变更见 [Releases](../../releases) 与 [CHANGELOG.md](CHANGELOG.md)。
 
 | 版本 | 附魔数 | 摘要 |
 | --- | --- | --- |
-| 1.0.0 | 14 | 首个正式版：战斗 / 工具 / 弓 / 护甲四类附魔 + 附魔书体系 |
+| 1.0.0 | 14 | 首个正式版：武器 / 护甲 / 弓 / 工具四类附魔，附魔书与铁砧贴书，三处自然获取，lore 显示 |
+| 1.2.0 | 14 | lore 说明行与格式可配置；铁砧经验可配置（默认 0）；砂轮剥离并支持退书；同等级书贴书提示 |
 
-## 八、关于早期版本的源码
+## 九、关于源码
 
-本项目的工程源码在早期迭代中没能留存下来——当时没有建版本库，本地工程在多次迁移和重装中丢失，如今只剩下各版本发布出去的 jar。为了让版本轨迹完整可查，仓库里 1.x 系列的源码都是用对应的发行 jar 反编译还原的：包结构、类的划分和实际逻辑与原版一致，可以直接对照阅读和参考；但注释、局部变量名和代码格式是按可读性重新组织的，不保证与原工程逐字相同。
+1.0.0 与 1.2.0 都没有留下原始工程——当时没有建版本库，本地工程在迁移和重装中丢失，只剩发布出去的 jar。为了让版本轨迹完整可查，这两个版本的源码由对应发行 jar 反编译还原：包结构、类的划分和实际逻辑与发行版一致，已修正反编译产生的泛型丢失，可直接编译；注释、局部变量名与代码格式按可读性重新组织，不保证与原工程逐字相同。
 
-自 **2.0.0** 起为原始工程源码。
+1.9.0 及之后的版本有原始工程源码，仓库中对应版本即为开发时的 Maven 结构（`pom.xml` + `src/main/java` + `src/main/resources`）。
 
-如果还留着某个 1.x 版本的原始工程，欢迎开 Issue 或 PR 补充，我会替换掉对应的反编译版本。
-
-## 九、许可
+## 十、许可
 
 保留所有权利。如需二次分发或商用，请联系作者。
