@@ -263,12 +263,12 @@ implements Listener {
         if (!player.isSneaking()) {
             return;
         }
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        EnchantStore.BookRef book = this.plugin.store().readBook(hand);
+        ItemStack bookItem = player.getInventory().getItemInOffHand();
+        EnchantStore.BookRef book = this.plugin.store().readBook(bookItem);
         if (book == null) {
             return;
         }
-        ItemStack target = player.getInventory().getItemInOffHand();
+        ItemStack target = player.getInventory().getItemInMainHand();
         if (ApplyListener.isEmpty(target)) {
             return;
         }
@@ -295,11 +295,11 @@ implements Listener {
             player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
             return;
         }
-        player.getInventory().setItemInOffHand(target);
+        player.getInventory().setItemInMainHand(target);
         if (this.plugin.flag("settings.consume-book-on-interact", true)) {
-            ItemStack newHand = hand.clone();
-            newHand.setAmount(newHand.getAmount() - 1);
-            player.getInventory().setItemInMainHand(newHand.getAmount() > 0 ? newHand : new ItemStack(Material.AIR));
+            ItemStack rest = bookItem.clone();
+            rest.setAmount(rest.getAmount() - 1);
+            player.getInventory().setItemInOffHand(rest.getAmount() > 0 ? rest : new ItemStack(Material.AIR));
         }
         player.sendMessage(this.plugin.message("applied").replace("%enchant%", enchant.display()).replace("%level%", Roman.of(newLevel)));
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8f, 1.2f);
