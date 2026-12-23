@@ -66,7 +66,7 @@ TabCompleter {
         sender.sendMessage("§e/" + label + " book <附魔> [等级] [玩家] §7获得附魔书");
         sender.sendMessage("§e/" + label + " apply <附魔> [等级] §7应用到主手物品");
         sender.sendMessage("§e/" + label + " reload §7重载配置");
-        sender.sendMessage("§7应用方式: 铁砧(书+物品) / 潜行右键(副手书+主手物品)");
+        sender.sendMessage("§7应用方式: 铁砧(书+物品) / 潜行右键(主手书+副手物品)");
         sender.sendMessage("§8§m                                       ");
     }
 

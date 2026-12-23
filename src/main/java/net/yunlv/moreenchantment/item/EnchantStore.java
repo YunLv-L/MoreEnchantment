@@ -249,7 +249,7 @@ public final class EnchantStore {
         }
         lore.add("");
         lore.add("§8§o铁砧: 书和物品放入两格即可");
-        lore.add("§8§o或潜行右键，应用到主手物品");
+        lore.add("§8§o或潜行右键，把附魔贴到副手物品");
         lore.add("§8§oMoreEnchantment v" + this.plugin.getDescription().getVersion());
         meta.setLore(lore);
         meta.getPersistentDataContainer().set(this.bookKey, PersistentDataType.STRING, (enchant.id() + BOOK_SEPARATOR + capped));
