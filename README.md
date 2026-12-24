@@ -2,11 +2,11 @@
 
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.20%2B-3C8527?style=flat-square)](https://www.minecraft.net/)
 [![Server](https://img.shields.io/badge/Server-Paper%20%7C%20Spigot-blue?style=flat-square)](https://papermc.io/)
-[![Version](https://img.shields.io/badge/version-1.9.7-orange?style=flat-square)](../../releases)
+[![Version](https://img.shields.io/badge/version-1.3.0-orange?style=flat-square)](../../releases)
 
 给 Minecraft 服务器加一层自己的附魔：14 条自定义附魔覆盖武器、护甲、弓与工具，配套附魔书体系、三处自然获取来源、砂轮剥离与 lore 实时说明，全部数值写在 `config.yml` 里，改完 `/moreenchant reload` 即时生效。
 
-> 作者：**YunLv_L** ｜ 最新发布：**1.9.7**（1.21.11 线）/ **1.2.2**（1.20.1+ 线） ｜ 两条线的差异见下方「版本线」
+> 作者：**YunLv_L** ｜ 最新发布：**1.3.0**（1.21.11 线）/ **1.2.2**（1.20.1+ 线） ｜ 两条线的差异见下方「版本线」
 
 ---
 
@@ -17,9 +17,9 @@
 | 版本线 | 最新 | 运行环境 | 附魔数 | 源码 |
 | --- | --- | --- | --- | --- |
 | 1.2.x | 1.2.2 | Paper 1.20.1+（`api-version: 1.20`） | 14 | `src/` 在本仓库，可直接构建 |
-| 1.9.x | 1.9.7 | Paper 1.21.11（`api-version: 1.21`） | 43 | 生产构建，源码未公开 |
+| 1.3.x | 1.3.0 | Paper 1.21.11（`api-version: 1.21`） | 43 | 生产构建，源码未公开 |
 
-下面「特性」「附魔一览」等章节描述的是 **1.2.x 线**（14 条附魔）；1.9.x 线在此基础上增加了三叉戟附魔组、附魔等级上限权限、互斥规则表与遥测上报，明细见 `CHANGELOG.md` 与 Releases 说明。
+下面「特性」「附魔一览」等章节描述的是 **1.2.x 线**（14 条附魔）；1.3.x 线在此基础上把附魔扩到 43 条，并增加了附魔等级上限权限、互斥规则表与遥测上报，明细见 `CHANGELOG.md` 与 Releases 说明。
 
 ---
 

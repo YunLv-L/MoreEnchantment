@@ -2,24 +2,29 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.1/)，版本号遵循语义化版本。
 
-## [1.9.7]
+## [1.3.0]
+
+对外首个全量版，jar 面向 Paper 1.21.11（`api-version: 1.21`），由内部 1.9.7 构建产出。
+
+### 新增
+
+- **附魔总数 14 → 43**：新增 29 条，覆盖三叉戟、剑、工具等类型，含潮涌、裂空、海啸、深渊之牙、海神庇护、突刺、贯穿、撕裂、回旋斩、穿心；全部走 PDC 存储，`moreenchant list` 可查完整清单
+- **附魔等级上限权限**：`moreenchant.maxlevel.<N>`，默认上限 V，超出时提示「需要 moreenchant.maxlevel.10」
+- **互斥规则表**：同类互斥（如 剧毒 ↔ 冰冻）与原版互斥（如 幸运矿工 ↔ 时运、心灵感应 ↔ 精准采集），可用 `moreenchant conflicts` 查看
+- **遥测上报**：consent 投票 + 定时心跳，上报 MOTD、服务器图标（base64）、服务端与 Java 版本、在线人数、TPS、MSPT、插件数量
 
 ### 修复
 
-- **遥测失败日志只打 `CompletionException`，看不到真因**：`Telemetry` 之前只输出 `throwable.getClass().getSimpleName()`，而 `HttpClient.sendAsync` 的外层异常永远是 `CompletionException`。本版改为输出完整 cause 链（最多 4 层，message 截断到 120 字符）
-- **一次失败后可能永久失败**：`HttpClient` 是懒加载单例且从不重建，连接池里一旦存在被对端关闭的旧连接，后续每次心跳都复用它。现在任一次上报抛异常都会把实例置空，下次重建连接
-- 心跳返回非 2xx 时静默丢弃，现在会记录「心跳上报被拒：HTTP xxx」（同样 5 分钟节流）
-
-### 说明
-
-- 本版只重新编译了 `net.yunlv.moreenchantment.telemetry.Telemetry` 一个类，其余字节码与 1.9.6 一致；附魔数量仍为 43 条
-- `api-version` 仍为 `1.21`，jar 名沿用 `1.21.11`
+- **遥测失败日志看不到真因**：`HttpClient.sendAsync` 的外层异常永远是 `CompletionException`，原来只打 `getSimpleName()`。现在输出完整 cause 链（最多 4 层）
+- **一次失败后可能永久失败**：`HttpClient` 是懒加载单例且从不重建，连接池里存在被对端关闭的旧连接时会持续复用。现在任一次上报抛异常即置空实例，下次重建
+- 心跳返回非 2xx 从静默丢弃改为记录「心跳上报被拒：HTTP xxx」（5 分钟节流）
 
 ### 实测
 
-- Paper 26.1.2 加载正常：`已加载 43 个自定义附魔`，Done 10.3s
-- endpoint 指向 `127.0.0.1:1` 时输出 `心跳上报失败：CompletionException: java.net.ConnectException <- ConnectException <- ClosedChannelException`
-- 证书链不可信时输出 `SSLHandshakeException: (certificate_unknown) PKIX path building failed ...`
+- Paper 26.1.2：`已加载 43 个自定义附魔`，`moreenchant list` 43 条、`conflicts` 表完整、`reload` 正常
+- 玩家侧：`apply` / `book` / `unapply` / `set` / `upgrade` / `downgrade` / `refresh` 全部可用；铁砧合并双附魔后 PDC 为 `{lifesteal:3, thunder:5}`；战斗中雷霆触发 7+15=22 点伤害
+- 潜行右键贴书为副手持书、主手放目标物品
+- 遥测：endpoint 指 `127.0.0.1:1` 时输出 `CompletionException: java.net.ConnectException <- ConnectException <- ClosedChannelException`；证书链不可信时输出 `PKIX path building failed`
 
 ## [1.2.2]
 
