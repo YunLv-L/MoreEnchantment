@@ -2,6 +2,25 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.1/)，版本号遵循语义化版本。
 
+## [1.9.7]
+
+### 修复
+
+- **遥测失败日志只打 `CompletionException`，看不到真因**：`Telemetry` 之前只输出 `throwable.getClass().getSimpleName()`，而 `HttpClient.sendAsync` 的外层异常永远是 `CompletionException`。本版改为输出完整 cause 链（最多 4 层，message 截断到 120 字符）
+- **一次失败后可能永久失败**：`HttpClient` 是懒加载单例且从不重建，连接池里一旦存在被对端关闭的旧连接，后续每次心跳都复用它。现在任一次上报抛异常都会把实例置空，下次重建连接
+- 心跳返回非 2xx 时静默丢弃，现在会记录「心跳上报被拒：HTTP xxx」（同样 5 分钟节流）
+
+### 说明
+
+- 本版只重新编译了 `net.yunlv.moreenchantment.telemetry.Telemetry` 一个类，其余字节码与 1.9.6 一致；附魔数量仍为 43 条
+- `api-version` 仍为 `1.21`，jar 名沿用 `1.21.11`
+
+### 实测
+
+- Paper 26.1.2 加载正常：`已加载 43 个自定义附魔`，Done 10.3s
+- endpoint 指向 `127.0.0.1:1` 时输出 `心跳上报失败：CompletionException: java.net.ConnectException <- ConnectException <- ClosedChannelException`
+- 证书链不可信时输出 `SSLHandshakeException: (certificate_unknown) PKIX path building failed ...`
+
 ## [1.2.2]
 
 ### 变更
