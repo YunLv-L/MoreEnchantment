@@ -10,6 +10,7 @@ import java.util.Map.Entry;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
 import net.yunlv.moreenchantment.item.EnchantStore;
+import net.yunlv.moreenchantment.util.Budget;
 import net.yunlv.moreenchantment.util.Roman;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -210,14 +211,54 @@ public final class ApplyListener implements Listener {
          String reason = this.conflictMessage(player, this.computeUnchecked(player, first, second));
          if (reason != null) {
             this.noticeCooldown.put(player.getUniqueId(), now);
-            player.sendActionBar("§c" + reason);
+            this.sendBar(player, "§c" + reason);
          }
       }
    }
 
    private boolean blocked(Player player, ItemStack candidate) {
       List<String> problems = this.plugin.conflicts().check(player, candidate, this.plugin.store().read(candidate));
-      return !problems.isEmpty();
+      if (!problems.isEmpty()) {
+         return true;
+      } else {
+         String budget = Budget.check(this.plugin, player, candidate);
+         if (budget != null) {
+            if (player != null) {
+               this.sendBar(player, "§c" + budget);
+            }
+
+            return true;
+         } else {
+            return false;
+         }
+      }
+   }
+
+   private static final java.lang.reflect.Method ACTION_BAR;
+
+   static {
+      java.lang.reflect.Method found;
+      try {
+         found = Player.class.getMethod("sendActionBar", String.class);
+      } catch (Throwable ignored) {
+         found = null;
+      }
+      ACTION_BAR = found;
+   }
+
+   /** Paper 有 sendActionBar，Spigot/CraftBukkit 没有；缺失时退回聊天栏提示 */
+   private void sendBar(Player player, String text) {
+      if (player == null || text == null) {
+         return;
+      }
+      if (ACTION_BAR != null) {
+         try {
+            ACTION_BAR.invoke(player, text);
+            return;
+         } catch (Throwable ignored) {
+         }
+      }
+      player.sendMessage(text);
    }
 
    private String conflictMessage(Player player, ItemStack candidate) {
@@ -331,12 +372,12 @@ public final class ApplyListener implements Listener {
    private void stripVanillaEnchants(ItemStack item) {
       ItemMeta meta = item.getItemMeta();
       if (meta != null) {
-         for (Entry<Enchantment, Integer> entry : new ArrayList<Entry<Enchantment, Integer>>(meta.getEnchants().entrySet())) {
+         for (Entry<Enchantment, Integer> entry : new ArrayList<>(meta.getEnchants().entrySet())) {
             meta.removeEnchant(entry.getKey());
          }
 
          if (meta instanceof EnchantmentStorageMeta storage) {
-            for (Entry<Enchantment, Integer> entry : new ArrayList<Entry<Enchantment, Integer>>(storage.getStoredEnchants().entrySet())) {
+            for (Entry<Enchantment, Integer> entry : new ArrayList<>(storage.getStoredEnchants().entrySet())) {
                storage.removeStoredEnchant(entry.getKey());
             }
          }
@@ -412,10 +453,10 @@ public final class ApplyListener implements Listener {
       if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
          Player player = event.getPlayer();
          if (player.isSneaking()) {
-            ItemStack hand = player.getInventory().getItemInMainHand();
-            EnchantStore.BookRef book = this.plugin.store().readBook(hand);
+            ItemStack bookHand = player.getInventory().getItemInOffHand();
+            EnchantStore.BookRef book = this.plugin.store().readBook(bookHand);
             if (book != null) {
-               ItemStack target = player.getInventory().getItemInOffHand();
+               ItemStack target = player.getInventory().getItemInMainHand();
                if (!isEmpty(target)) {
                   CustomEnchant enchant = this.plugin.registry().get(book.id);
                   if (enchant != null && enchant.enabled()) {
@@ -434,16 +475,19 @@ public final class ApplyListener implements Listener {
                               ItemStack preview = target.clone();
                               this.plugin.store().setLevel(preview, enchant.id(), newLevel);
                               List<String> problems = this.plugin.conflicts().check(player, preview, this.plugin.store().read(preview));
+                              String budget = Budget.check(this.plugin, player, preview);
                               if (!problems.isEmpty()) {
                                  player.sendMessage("§c" + problems.get(0));
+                              } else if (budget != null) {
+                                 player.sendMessage("§c" + budget);
                               } else if (!this.plugin.store().setLevel(target, enchant.id(), newLevel)) {
                                  player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
                               } else {
-                                 player.getInventory().setItemInOffHand(target);
+                                 player.getInventory().setItemInMainHand(target);
                                  if (this.plugin.flag("settings.consume-book-on-interact", true)) {
-                                    ItemStack newHand = hand.clone();
-                                    newHand.setAmount(newHand.getAmount() - 1);
-                                    player.getInventory().setItemInMainHand(newHand.getAmount() > 0 ? newHand : new ItemStack(Material.AIR));
+                                    ItemStack newBook = bookHand.clone();
+                                    newBook.setAmount(newBook.getAmount() - 1);
+                                    player.getInventory().setItemInOffHand(newBook.getAmount() > 0 ? newBook : new ItemStack(Material.AIR));
                                  }
 
                                  player.sendMessage(

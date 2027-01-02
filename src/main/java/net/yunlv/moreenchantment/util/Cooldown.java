@@ -7,6 +7,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class Cooldown {
    private final Map<String, Long> expiry = new ConcurrentHashMap<>();
 
+   public Cooldown() {
+   }
+
    public boolean tryUse(UUID player, String key, long cooldownSeconds) {
       if (cooldownSeconds <= 0L) {
          return true;

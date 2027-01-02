@@ -1,6 +1,6 @@
 # ============================================================
 #  MoreEnchantment - 自定义附魔配置
-#  Paper 1.20.1 / 作者: YunLv_L
+#  Paper 1.21.11 / 作者: YunLv_L / 版本: 2.0.0
 #  修改后执行 /moreenchant reload 即可热重载（附魔属性立即生效）
 # ============================================================
 
@@ -21,6 +21,12 @@ settings:
   grindstone-returns-books: true
   # 玩家进服时自动把已有物品的附魔 lore 重刷一遍（插件升级后老物品也能带说明）
   refresh-lore-on-join: true
+  # 1.5：在 lore 末尾显示该物品占用的附魔点数
+  lore-points: true
+  # 1.5：点数预算，每级消耗 = 该附魔 tier 点（tier 在 enchantments.<id>.tier 里，默认 3）
+  point-budget:
+    enabled: true
+    max-points: 25
 
 # 附魔书的来源（三处独立的随机概率，0 表示关闭）
 sources:
@@ -350,11 +356,52 @@ conflicts:
   # 追加：同类上限（scope: ITEM 单件 / SET 整套护甲）
   groups: {}
 
+
+# ================================================================
+#  1.5 元素套装
+#  同一件装备栏里（主手/副手/四件护甲）凑够 threshold 条同系附魔即触发增益。
+#  members 写附魔 id，数量不限；增益为乘区，可叠加后封顶（伤害 +100%，减伤 60%）。
+# ================================================================
+elements:
+  enabled: true
+  sets:
+    tide:
+      display: "&b潮汐"
+      members: [tidepull, tsunami, tritonward, abyssalfang]
+      threshold: 3
+      damage-multiplier: 0.10
+      damage-reduction: 0.08
+    fire:
+      display: "&c烈焰"
+      members: [thunder, explosive, frenzy, haste]
+      threshold: 3
+      damage-multiplier: 0.12
+      damage-reduction: 0.0
+    frost:
+      display: "&9冰霜"
+      members: [frost, frostarrow, aftershock, enduring]
+      threshold: 3
+      damage-multiplier: 0.05
+      damage-reduction: 0.10
+    steel:
+      display: "&7钢铁"
+      members: [bastion, shield, blastguard, reflect, dodge]
+      threshold: 3
+      damage-multiplier: 0.0
+      damage-reduction: 0.12
+    void:
+      display: "&5虚空"
+      members: [execute, bleed, lifesteal, poison, whirl]
+      threshold: 4
+      damage-multiplier: 0.15
+      damage-reduction: 0.0
+
 # ------------------------------------------------------------
 #  bStats 内置统计（源码内置 bStats 官方单文件 Metrics.java，只改了 package 行，不用装 bStats 插件）
 #  插件已在 bStats 注册（作者 YunLv_L，类型 Bukkit），service id 36408，默认开启
 #  不想上报把 enabled 改 false 即可，重启生效
-#  上报只有插件版本、服务端实现/版本、MC 版本、Java 版本、在线人数与附魔数量饼图；不含 IP、不收集玩家名。
+#  上报只有插件版本、服务端实现/版本、MC 版本、Java 版本、在线人数，
+#  外加附魔数量、服务端实现、MC 版本、点数预算、元素套装等饼图；不含 IP、不收集玩家名。
 # ------------------------------------------------------------
 telemetry:
   bstats:

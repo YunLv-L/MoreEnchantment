@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
+import net.yunlv.moreenchantment.util.Budget;
 import net.yunlv.moreenchantment.util.Roman;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -21,6 +22,7 @@ import org.bukkit.persistence.PersistentDataType;
 public final class EnchantStore {
    private static final String SEP = "\n";
    private static final String BOOK_SEPARATOR = ":";
+   private static final String FORMAT_PREFIX = "v2|";
    private final MoreEnchantment plugin;
    private final NamespacedKey enchantKey;
    private final NamespacedKey baseLoreKey;
@@ -49,10 +51,14 @@ public final class EnchantStore {
    private Map<String, Integer> read(PersistentDataContainer container) {
       Map<String, Integer> result = new LinkedHashMap<>();
       String raw = (String)container.get(this.enchantKey, PersistentDataType.STRING);
+      if (raw != null && raw.startsWith(FORMAT_PREFIX)) {
+         raw = raw.substring(FORMAT_PREFIX.length());
+      }
+
       if (raw != null && !raw.isEmpty()) {
          for (String part : raw.split(",")) {
             String[] pair = part.split(":");
-            if (pair.length == 2) {
+            if (pair.length >= 2) {
                try {
                   int level = Integer.parseInt(pair[1].trim());
                   if (level > 0) {
@@ -74,11 +80,11 @@ public final class EnchantStore {
       if (data.isEmpty()) {
          container.remove(this.enchantKey);
       } else {
-         StringBuilder sb = new StringBuilder();
+         StringBuilder sb = new StringBuilder(FORMAT_PREFIX);
 
          for (Entry<String, Integer> entry : data.entrySet()) {
             if (entry.getValue() > 0) {
-               if (sb.length() > 0) {
+               if (sb.length() > FORMAT_PREFIX.length()) {
                   sb.append(',');
                }
 
@@ -191,7 +197,12 @@ public final class EnchantStore {
                container.set(this.baseLoreKey, PersistentDataType.STRING, this.encode(base));
             }
 
+            String legacy = (String)container.get(this.enchantKey, PersistentDataType.STRING);
             Map<String, Integer> data = this.read(meta.getPersistentDataContainer());
+            if (legacy != null && !legacy.startsWith(FORMAT_PREFIX)) {
+               this.write(meta, data);
+            }
+
             List<String> lore = new ArrayList<>(base);
             if (!data.isEmpty() && !lore.isEmpty()) {
                lore.add("");
@@ -209,6 +220,10 @@ public final class EnchantStore {
                if (showDescription && enchant != null) {
                   lore.add(descriptionFormat.replace("%description%", enchant.describe(entry.getValue())));
                }
+            }
+
+            if (!data.isEmpty() && Budget.enabled(this.plugin) && this.plugin.flag("settings.lore-points", true)) {
+               lore.add("§8点数 §7" + Budget.used(this.plugin, data) + " / " + Budget.max(this.plugin));
             }
 
             meta.setLore(lore);
@@ -256,7 +271,7 @@ public final class EnchantStore {
          } else {
             meta.setDisplayName("§d附魔书 §7· §b" + enchant.display() + " " + Roman.of(capped));
             List<String> lore = new ArrayList<>();
-            lore.add("§8适用: §7" + enchant.target().displayName());
+            lore.add("§8适用: §7" + enchant.target().displayName() + "  §8稀有度: §7T" + enchant.tier());
 
             for (String line : wrap(enchant.describe(capped), 30)) {
                lore.add("§7" + line);
@@ -303,18 +318,51 @@ public final class EnchantStore {
 
    private static List<String> wrap(String text, int width) {
       List<String> lines = new ArrayList<>();
-      StringBuilder current = new StringBuilder();
+      String rest = text == null ? "" : text.trim();
 
-      for (char c : text.toCharArray()) {
-         current.append(c);
-         if (current.length() >= width) {
-            lines.add(current.toString());
-            current.setLength(0);
+      while (rest.length() > width) {
+         int cut = width;
+         int open = 0;
+         int lastOpen = -1;
+
+         for (int i = 0; i < cut; i++) {
+            char c = rest.charAt(i);
+            if (c == '\uff08' || c == '(') {
+               open++;
+               lastOpen = i;
+            } else if (c == '\uff09' || c == ')') {
+               open--;
+            }
          }
+
+         if (open > 0 && lastOpen > 0) {
+            cut = lastOpen;
+         }
+
+         int punct = -1;
+
+         for (int i = cut - 1; i > width / 3; i--) {
+            char c = rest.charAt(i);
+            if (c == '\uff0c' || c == '\u3002' || c == '\uff1b' || c == '\u3001' || c == '\uff1a' || c == ' ') {
+               punct = i + 1;
+               break;
+            }
+         }
+
+         if (punct > 0) {
+            cut = punct;
+         }
+
+         String line = rest.substring(0, cut).trim();
+         if (!line.isEmpty()) {
+            lines.add(line);
+         }
+
+         rest = rest.substring(cut).trim();
       }
 
-      if (current.length() > 0) {
-         lines.add(current.toString());
+      if (!rest.isEmpty()) {
+         lines.add(rest);
       }
 
       return lines;

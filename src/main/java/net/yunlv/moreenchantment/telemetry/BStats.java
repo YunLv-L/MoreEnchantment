@@ -1,11 +1,8 @@
 package net.yunlv.moreenchantment.telemetry;
 
-import java.lang.reflect.Method;
-import java.util.Collection;
-import java.util.Map;
 import java.util.concurrent.Callable;
 import org.bukkit.Bukkit;
-import org.bukkit.plugin.java.JavaPlugin;
+import net.yunlv.moreenchantment.MoreEnchantment;
 
 /**
  * bStats 内置统计：Metrics.java 是 bStats 官方单文件版（只改了 package 行），不依赖 bStats 独立插件。
@@ -18,7 +15,7 @@ public final class BStats {
     private BStats() {
     }
 
-    public static void start(JavaPlugin plugin) {
+    public static void start(MoreEnchantment plugin) {
         boolean enabled = plugin.getConfig().getBoolean("telemetry.bstats.enabled", false);
         int serviceId = plugin.getConfig().getInt("telemetry.bstats.service-id", 0);
         if (!enabled || serviceId <= 0) {
@@ -30,38 +27,22 @@ public final class BStats {
             metrics.addCustomChart(new Metrics.SimplePie("enchant_count", enchantCount(plugin)));
             metrics.addCustomChart(new Metrics.SimplePie("server_impl", implName()));
             metrics.addCustomChart(new Metrics.SimplePie("mc_version", mcVersion()));
-            if (plugin.getConfig().contains("settings.point-budget")) {
-                metrics.addCustomChart(new Metrics.SimplePie("point_budget", () ->
-                        plugin.getConfig().getBoolean("settings.point-budget.enabled", false) ? "on" : "off"));
-            }
-            if (plugin.getConfig().contains("elements")) {
-                metrics.addCustomChart(new Metrics.SimplePie("element_sets", () ->
-                        plugin.getConfig().getBoolean("elements.enabled", true) ? "on" : "off"));
-            }
+            metrics.addCustomChart(new Metrics.SimplePie("point_budget", () ->
+                    plugin.getConfig().getBoolean("settings.point-budget.enabled", false) ? "on" : "off"));
+            metrics.addCustomChart(new Metrics.SimplePie("element_sets", () ->
+                    plugin.getConfig().getBoolean("elements.enabled", true) ? "on" : "off"));
             plugin.getLogger().info("bStats 统计已启用（service id " + serviceId + "）");
         } catch (Throwable t) {
             plugin.getLogger().warning("bStats 初始化失败：" + t);
         }
     }
 
-    private static Callable<String> enchantCount(JavaPlugin plugin) {
+    private static Callable<String> enchantCount(MoreEnchantment plugin) {
         return () -> {
-            try {
-                Method registryGetter = plugin.getClass().getMethod("registry");
-                Object registry = registryGetter.invoke(plugin);
-                if (registry != null) {
-                    Method all = registry.getClass().getMethod("all");
-                    Object value = all.invoke(registry);
-                    if (value instanceof Collection) {
-                        return String.valueOf(((Collection<?>) value).size());
-                    }
-                    if (value instanceof Map) {
-                        return String.valueOf(((Map<?, ?>) value).size());
-                    }
-                }
-            } catch (Throwable ignored) {
+            if (plugin.registry() == null || plugin.registry().all() == null) {
+                return "0";
             }
-            return "0";
+            return String.valueOf(plugin.registry().all().size());
         };
     }
 
@@ -92,6 +73,7 @@ public final class BStats {
         try {
             metrics.shutdown();
         } catch (Throwable ignored) {
+            // 关服阶段已无必要上报
         }
         metrics = null;
     }

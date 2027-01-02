@@ -14,23 +14,26 @@ public enum EnchantTarget {
    BOW,
    ANY;
 
-   public boolean accepts(ItemStack var1) {
-      if (var1 != null && !var1.getType().isAir()) {
-         Material var2 = var1.getType();
-         String var3 = var2.name();
+   private EnchantTarget() {
+   }
+
+   public boolean accepts(ItemStack item) {
+      if (item != null && !item.getType().isAir()) {
+         Material material = item.getType();
+         String name = material.name();
 
          return switch (this) {
-            case WEAPON -> var3.endsWith("_SWORD") || var3.endsWith("_AXE");
-            case TOOL -> var3.endsWith("_PICKAXE") || var3.endsWith("_AXE") || var3.endsWith("_SHOVEL") || var3.endsWith("_HOE");
-            case ARMOR -> var3.endsWith("_HELMET")
-            || var3.endsWith("_CHESTPLATE")
-            || var3.endsWith("_LEGGINGS")
-            || var3.endsWith("_BOOTS")
-            || var2 == Material.ELYTRA;
-            case MACE -> Maces.isMace(var1);
-            case SPEAR -> var3.endsWith("_SPEAR");
-            case TRIDENT -> var2 == Material.TRIDENT;
-            case BOW -> var2 == Material.BOW || var2 == Material.CROSSBOW;
+            case WEAPON -> name.endsWith("_SWORD") || name.endsWith("_AXE");
+            case TOOL -> name.endsWith("_PICKAXE") || name.endsWith("_AXE") || name.endsWith("_SHOVEL") || name.endsWith("_HOE");
+            case ARMOR -> name.endsWith("_HELMET")
+            || name.endsWith("_CHESTPLATE")
+            || name.endsWith("_LEGGINGS")
+            || name.endsWith("_BOOTS")
+            || material == Material.ELYTRA;
+            case MACE -> Maces.isMace(item);
+            case SPEAR -> name.endsWith("_SPEAR");
+            case TRIDENT -> material == Material.TRIDENT;
+            case BOW -> material == Material.BOW || material == Material.CROSSBOW;
             case ANY -> true;
          };
       } else {

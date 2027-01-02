@@ -50,5 +50,8 @@ public final class Momentum extends CustomEnchant {
       private UUID target;
       private int stacks;
       private long lastHit;
+
+      private State() {
+      }
    }
 }

@@ -1,10 +1,10 @@
 name: MoreEnchantment
-version: '1.9.0'
+version: '2.0.0'
 main: net.yunlv.moreenchantment.MoreEnchantment
 api-version: '1.21'
 author: YunLv_L
-description: 自定义附魔框架（战斗 + 工具 + 三叉戟全能包）
-website: https://github.com/
+description: "45 种自定义附魔：吸血、暴击、雷霆、剧毒、冰冻、流血、处决、狂怒、裂空、潮涌、海啸、深渊之牙、海神庇护、震地、裂甲、穿心、连锁挖掘、自动熔炼、多重箭、追踪箭等，覆盖武器、工具、弓、护甲、重锤、长矛、三叉戟"
+website: https://github.com/YunLv-L/MoreEnchantment
 
 commands:
   moreenchant:
@@ -24,6 +24,9 @@ permissions:
   moreenchant.command.refresh:
     description: 刷新自己背包/护甲/副手/末影箱里物品的附魔说明
     default: true
+  moreenchant.bypass.budget:
+    description: 不受附魔点数预算限制（管理员/测试用）
+    default: op
   moreenchant.maxlevel.1:
     description: 允许 book / apply / set / upgrade 使用到 I 级
     default: false

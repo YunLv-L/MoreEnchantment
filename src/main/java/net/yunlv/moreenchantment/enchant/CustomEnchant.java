@@ -2,6 +2,7 @@ package net.yunlv.moreenchantment.enchant;
 
 import java.util.List;
 import net.yunlv.moreenchantment.MoreEnchantment;
+import org.bukkit.ChatColor;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
@@ -20,12 +21,12 @@ public abstract class CustomEnchant {
    private final EnchantTarget target;
    private final int maxLevel;
 
-   protected CustomEnchant(MoreEnchantment var1, String var2, String var3, EnchantTarget var4, int var5) {
-      this.plugin = var1;
-      this.id = var2;
-      this.display = var3;
-      this.target = var4;
-      this.maxLevel = var5;
+   protected CustomEnchant(MoreEnchantment plugin, String id, String display, EnchantTarget target, int maxLevel) {
+      this.plugin = plugin;
+      this.id = id;
+      this.display = ChatColor.translateAlternateColorCodes('&', display == null ? "" : display);
+      this.target = target;
+      this.maxLevel = maxLevel;
    }
 
    public String id() {
@@ -44,55 +45,60 @@ public abstract class CustomEnchant {
       return this.maxLevel;
    }
 
+   /** 1.5：稀有度（1~5），用于点数预算与界面展示，默认 3 */
+   public int tier() {
+      return Math.max(1, Math.min(5, this.plugin.getConfig().getInt("enchantments." + this.id + ".tier", 3)));
+   }
+
    public boolean enabled() {
       return this.plugin.getConfig().getBoolean("enchantments." + this.id + ".enabled", true);
    }
 
    public abstract String describe(int var1);
 
-   protected double num(String var1, double var2) {
-      return this.plugin.getConfig().getDouble("enchantments." + this.id + "." + var1, var2);
+   protected double num(String key, double def) {
+      return this.plugin.getConfig().getDouble("enchantments." + this.id + "." + key, def);
    }
 
-   protected int integer(String var1, int var2) {
-      return this.plugin.getConfig().getInt("enchantments." + this.id + "." + var1, var2);
+   protected int integer(String key, int def) {
+      return this.plugin.getConfig().getInt("enchantments." + this.id + "." + key, def);
    }
 
-   protected boolean flag(String var1, boolean var2) {
-      return this.plugin.getConfig().getBoolean("enchantments." + this.id + "." + var1, var2);
+   protected boolean flag(String key, boolean def) {
+      return this.plugin.getConfig().getBoolean("enchantments." + this.id + "." + key, def);
    }
 
-   public void onAttack(Player var1, LivingEntity var2, int var3, EntityDamageByEntityEvent var4) {
+   public void onAttack(Player attacker, LivingEntity victim, int level, EntityDamageByEntityEvent event) {
    }
 
-   public void onDamaged(Player var1, int var2, EntityDamageEvent var3) {
+   public void onDamaged(Player victim, int level, EntityDamageEvent event) {
    }
 
-   public void onArrowLaunch(Player var1, Arrow var2, int var3) {
+   public void onArrowLaunch(Player shooter, Arrow arrow, int level) {
    }
 
-   public void onArrowHit(Player var1, Arrow var2, LivingEntity var3, int var4, EntityDamageByEntityEvent var5) {
+   public void onArrowHit(Player shooter, Arrow arrow, LivingEntity hit, int level, EntityDamageByEntityEvent event) {
    }
 
-   public void onThrow(Player var1, Trident var2, int var3) {
+   public void onThrow(Player thrower, Trident trident, int level) {
    }
 
-   public void onThrowHit(Player var1, Trident var2, LivingEntity var3, int var4, EntityDamageByEntityEvent var5) {
+   public void onThrowHit(Player thrower, Trident trident, LivingEntity hit, int level, EntityDamageByEntityEvent event) {
    }
 
-   public void onThrowLand(Player var1, Trident var2, int var3) {
+   public void onThrowLand(Player thrower, Trident trident, int level) {
    }
 
-   public void onBlockBreak(Player var1, Block var2, int var3, List<ItemStack> var4) {
+   public void onBlockBreak(Player player, Block block, int level, List<ItemStack> extraDrops) {
    }
 
-   public void onItemDamage(Player var1, int var2, PlayerItemDamageEvent var3) {
+   public void onItemDamage(Player player, int level, PlayerItemDamageEvent event) {
    }
 
-   public void onExpGain(Player var1, int var2, PlayerExpChangeEvent var3) {
+   public void onExpGain(Player player, int level, PlayerExpChangeEvent event) {
    }
 
-   public List<ItemStack> modifyDrops(Player var1, Block var2, int var3, List<ItemStack> var4) {
-      return var4;
+   public List<ItemStack> modifyDrops(Player player, Block block, int level, List<ItemStack> drops) {
+      return drops;
    }
 }

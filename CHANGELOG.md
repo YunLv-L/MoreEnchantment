@@ -4,6 +4,26 @@
 
 **关于补档**：1.0.0～1.9.0 为补档版，按各自原版本的玩法内容重新编译发布，与原版差异仅两点——接入内置 bStats（官方单文件 `Metrics.java`，`service id 36408`，默认开启）和跨版本兼容（4 个被 1.21 改名的枚举常量改为反射探测）。每个版本都提供 5 档 jar：`-1.20.1`（api 1.20）、`-1.21.11`（api 1.21）、`-26.1.2`（api 26.1，覆盖 26.1～26.2）、`-26.3`、`-26.4.1`。
 
+## [2.0.0] - 最新版本
+
+大版本重构，附魔 45 条（`config.yml` 43 条 + 首次启动生成的 `enchants/bulwark.yml`、`flamebrand.yml` 两条配置化示例）。
+
+### 新增
+
+- **配置化附魔**：`plugins/MoreEnchantment/enchants/*.yml` 里的文件动态加载（`id` / `display` / `target` / `max-level` / `tier` / `enabled` / `description` / `actions`），改完 `/moreenchant reload` 生效，不需要重新编译；id 与内置附魔重复会跳过并后台警告
+- **元素套装**：潮汐 / 烈焰 / 冰霜 / 钢铁 / 虚空五套，同一装备栏（主手、副手、四件护甲）凑够 `threshold` 条同系附魔触发乘区增益（伤害加成与减伤叠加后分别封顶 +100% / 60%），成员与数值在 `elements.*`
+- **点数预算**：`settings.point-budget`，每件装备默认 25 点，按 `等级 × tier` 计费；lore 末尾追加「点数 12 / 25」，超限提示「点数超限：78 / 25，请先用砂轮剥离部分附魔」并拒绝贴书；`moreenchant.bypass.budget` 可绕过，管理命令不检查预算
+- **对外 API**：`MoreEnchantmentAPI`（`ready / level / pointsUsed / pointsRemaining / enchants`）
+- **存储 v2**：物品数据迁到 PDC 新结构（`v2|tidepull:3,skyrend:2`），旧格式仍可读并在玩家进服刷 lore 时自动升级（单向兼容，降级前请备份）
+- **lore 实时说明**：`lore-description` + 格式模板，每条附魔下面显示当前数值
+- **内置 bStats**：源码内置 bStats 官方单文件 `Metrics.java`（只改 package 行，类在 `net.yunlv.moreenchantment.telemetry`），`service id 36408`，默认开启；`telemetry.bstats.enabled: false` 可关
+- 提供 1.20.1 / 1.21.11 / 26.1.2 / 26.3 / 26.4.1 五档本地编译 jar
+
+### 实测
+
+- 五档 jar 分别在 Paper 1.20.1 / 1.21.11 / 26.1.2 / 26.3 / 26.4.1 起服通过：`Loading server plugin MoreEnchantment v2.0.0` → `已加载 33 个自定义附魔`（1.20.1，无重锤/长矛等物品自动剔除）或 `已加载 45 个自定义附魔`（1.21.11 起）→ `bStats 统计已启用（service id 36408）`
+- 另在 Paper 26.2 上实测 `-26.1.2` 档通过
+
 ## [1.9.0]（补档）
 
 附魔 43 条。

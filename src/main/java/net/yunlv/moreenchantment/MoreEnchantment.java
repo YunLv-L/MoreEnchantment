@@ -2,13 +2,17 @@ package net.yunlv.moreenchantment;
 
 import net.yunlv.moreenchantment.command.MoreEnchantCommand;
 import net.yunlv.moreenchantment.conflict.ConflictRules;
+import net.yunlv.moreenchantment.element.Elements;
+import net.yunlv.moreenchantment.enchant.DynamicEnchantLoader;
 import net.yunlv.moreenchantment.enchant.EnchantRegistry;
 import net.yunlv.moreenchantment.item.EnchantStore;
 import net.yunlv.moreenchantment.listener.AcquisitionListener;
 import net.yunlv.moreenchantment.listener.ApplyListener;
 import net.yunlv.moreenchantment.listener.CombatListener;
 import net.yunlv.moreenchantment.listener.LoreRefreshListener;
+import net.yunlv.moreenchantment.listener.SetBonusListener;
 import net.yunlv.moreenchantment.listener.ToolListener;
+import net.yunlv.moreenchantment.telemetry.BStats;
 import net.yunlv.moreenchantment.util.Cooldown;
 import net.yunlv.moreenchantment.util.FallTracker;
 import net.yunlv.moreenchantment.util.HasteTask;
@@ -29,14 +33,21 @@ public final class MoreEnchantment extends JavaPlugin {
    private boolean internalDamage;
    private BukkitTask fallTask;
    private HasteTask hasteTask;
+   private DynamicEnchantLoader dynamic;
+   private Elements elements;
+
+   public MoreEnchantment() {
+   }
 
    public void onEnable() {
       instance = this;
       this.saveDefaultConfig();
-      net.yunlv.moreenchantment.telemetry.BStats.start(this);
       this.cooldowns = new Cooldown();
       this.store = new EnchantStore(this);
       this.registry = new EnchantRegistry(this);
+      this.dynamic = new DynamicEnchantLoader(this);
+      this.dynamic.reload(this.registry);
+      this.elements = new Elements(this);
       this.homingArrows = new HomingArrows(this);
       this.hasteTask = new HasteTask(this);
       this.conflicts = new ConflictRules(this);
@@ -46,6 +57,7 @@ public final class MoreEnchantment extends JavaPlugin {
       Bukkit.getPluginManager().registerEvents(new ApplyListener(this), this);
       Bukkit.getPluginManager().registerEvents(new AcquisitionListener(this), this);
       Bukkit.getPluginManager().registerEvents(new LoreRefreshListener(this), this);
+      Bukkit.getPluginManager().registerEvents(new SetBonusListener(this), this);
       MoreEnchantCommand command = new MoreEnchantCommand(this);
       PluginCommand pluginCommand = this.getCommand("moreenchant");
       if (pluginCommand != null) {
@@ -56,6 +68,7 @@ public final class MoreEnchantment extends JavaPlugin {
       this.homingArrows.start();
       this.hasteTask.start();
       this.getLogger().info("已加载 " + this.registry.all().size() + " 个自定义附魔。");
+      BStats.start(this);
    }
 
    public boolean internalDamage() {
@@ -74,6 +87,7 @@ public final class MoreEnchantment extends JavaPlugin {
    }
 
    public void onDisable() {
+      BStats.shutdown();
       if (this.homingArrows != null) {
          this.homingArrows.stop();
       }
@@ -102,6 +116,14 @@ public final class MoreEnchantment extends JavaPlugin {
       }
 
       this.registry = new EnchantRegistry(this);
+      if (this.dynamic != null) {
+         this.dynamic.reload(this.registry);
+      }
+
+      if (this.elements != null) {
+         this.elements.reload();
+      }
+
       if (this.conflicts == null) {
          this.conflicts = new ConflictRules(this);
       } else {
@@ -111,6 +133,14 @@ public final class MoreEnchantment extends JavaPlugin {
 
    public static MoreEnchantment instance() {
       return instance;
+   }
+
+   public DynamicEnchantLoader dynamic() {
+      return this.dynamic;
+   }
+
+   public Elements elements() {
+      return this.elements;
    }
 
    public ConflictRules conflicts() {

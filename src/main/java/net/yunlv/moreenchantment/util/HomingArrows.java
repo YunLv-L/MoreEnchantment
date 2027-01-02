@@ -16,6 +16,7 @@ import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.AnimalTamer;
 import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -160,7 +161,14 @@ public final class HomingArrows implements Listener {
          if (!(entity instanceof Tameable tameable)) {
             return false;
          } else {
-            UUID tameOwner = tameable.getOwnerUniqueId();
+            UUID tameOwner;
+            try {
+               AnimalTamer owner = tameable.getOwner();
+               tameOwner = owner == null ? null : owner.getUniqueId();
+            } catch (Throwable ignored) {
+               tameOwner = null;
+            }
+
             return tameOwner != null && tameOwner.equals(ownerId);
          }
       }
