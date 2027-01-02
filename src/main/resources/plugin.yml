@@ -1,9 +1,9 @@
 name: MoreEnchantment
-version: '1.8.1'
+version: '1.9.0'
 main: net.yunlv.moreenchantment.MoreEnchantment
 api-version: '1.21'
 author: YunLv_L
-description: 自定义附魔框架（战斗 + 工具全能包）
+description: 自定义附魔框架（战斗 + 工具 + 三叉戟全能包）
 website: https://github.com/
 
 commands:

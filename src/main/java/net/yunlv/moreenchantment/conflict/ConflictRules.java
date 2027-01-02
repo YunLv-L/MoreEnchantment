@@ -29,8 +29,8 @@ public final class ConflictRules {
    private final List<ConflictRules.Group> groups = new ArrayList<>();
    private boolean enabled = true;
 
-   public ConflictRules(MoreEnchantment plugin) {
-      this.plugin = plugin;
+   public ConflictRules(MoreEnchantment var1) {
+      this.plugin = var1;
       this.reload();
    }
 
@@ -39,54 +39,54 @@ public final class ConflictRules {
       this.vanillaPairs.clear();
       this.groups.clear();
       this.enabled = this.plugin.getConfig().getBoolean("conflicts.enabled", true);
-      boolean useDefaults = this.plugin.getConfig().getBoolean("conflicts.use-defaults", true);
+      boolean var1 = this.plugin.getConfig().getBoolean("conflicts.use-defaults", true);
       if (this.enabled) {
-         if (useDefaults) {
+         if (var1) {
             this.loadDefaults();
          }
 
-         for (String pair : this.plugin.getConfig().getStringList("conflicts.remove")) {
-            String[] parts = pair.split("[:=]");
-            if (parts.length == 2) {
-               this.removePair(text(parts[0]), text(parts[1]));
+         for (String var3 : this.plugin.getConfig().getStringList("conflicts.remove")) {
+            String[] var4 = var3.split("[:=]");
+            if (var4.length == 2) {
+               this.removePair(text(var4[0]), text(var4[1]));
             }
          }
 
-         ConfigurationSection custom = this.plugin.getConfig().getConfigurationSection("conflicts.custom");
-         if (custom != null) {
-            for (String key : custom.getKeys(false)) {
-               for (String other : custom.getStringList(key)) {
-                  this.addPair(text(key), text(other));
+         ConfigurationSection var11 = this.plugin.getConfig().getConfigurationSection("conflicts.custom");
+         if (var11 != null) {
+            for (String var14 : var11.getKeys(false)) {
+               for (String var6 : var11.getStringList(var14)) {
+                  this.addPair(text(var14), text(var6));
                }
             }
          }
 
-         ConfigurationSection vanilla = this.plugin.getConfig().getConfigurationSection("conflicts.vanilla");
-         if (vanilla != null) {
-            for (String key : vanilla.getKeys(false)) {
-               Set<String> keys = this.vanillaPairs.computeIfAbsent(text(key), k -> new LinkedHashSet<>());
+         ConfigurationSection var13 = this.plugin.getConfig().getConfigurationSection("conflicts.vanilla");
+         if (var13 != null) {
+            for (String var17 : var13.getKeys(false)) {
+               Set var19 = this.vanillaPairs.computeIfAbsent(text(var17), var0 -> new LinkedHashSet<>());
 
-               for (String v : vanilla.getStringList(key)) {
-                  keys.add(text(v));
+               for (String var8 : var13.getStringList(var17)) {
+                  var19.add(text(var8));
                }
             }
          }
 
-         ConfigurationSection groupSection = this.plugin.getConfig().getConfigurationSection("conflicts.groups");
-         if (groupSection != null) {
-            for (String name : groupSection.getKeys(false)) {
-               ConfigurationSection section = groupSection.getConfigurationSection(name);
-               if (section != null) {
-                  List<String> members = new ArrayList<>();
+         ConfigurationSection var16 = this.plugin.getConfig().getConfigurationSection("conflicts.groups");
+         if (var16 != null) {
+            for (String var20 : var16.getKeys(false)) {
+               ConfigurationSection var21 = var16.getConfigurationSection(var20);
+               if (var21 != null) {
+                  ArrayList var22 = new ArrayList();
 
-                  for (String m : section.getStringList("members")) {
-                     members.add(text(m));
+                  for (String var10 : var21.getStringList("members")) {
+                     var22.add(text(var10));
                   }
 
-                  int max = section.getInt("max", 1);
-                  boolean set = "SET".equalsIgnoreCase(section.getString("scope", "ITEM"));
-                  if (!members.isEmpty() && max > 0) {
-                     this.groups.add(new ConflictRules.Group(name, members, max, set));
+                  int var23 = var21.getInt("max", 1);
+                  boolean var24 = "SET".equalsIgnoreCase(var21.getString("scope", "ITEM"));
+                  if (!var22.isEmpty() && var23 > 0) {
+                     this.groups.add(new ConflictRules.Group(var20, var22, var23, var24));
                   }
                }
             }
@@ -108,158 +108,161 @@ public final class ConflictRules {
       this.addVanilla("telepathy", "silk_touch");
       this.addVanilla("autosmelt", "silk_touch");
       this.addVanilla("haste", "efficiency");
+      this.addVanilla("tidepull", "riptide");
+      this.addVanilla("skyrend", "riptide");
+      this.addVanilla("tsunami", "riptide");
       this.groups.add(new ConflictRules.Group("armor-defense", Arrays.asList("dodge", "bastion", "reflect"), 2, true));
       this.groups.add(new ConflictRules.Group("armor-life", Arrays.asList("guardian"), 1, true));
    }
 
-   private void addPair(String a, String b) {
-      if (!a.equals(b)) {
-         this.customPairs.computeIfAbsent(a, k -> new LinkedHashSet<>()).add(b);
-         this.customPairs.computeIfAbsent(b, k -> new LinkedHashSet<>()).add(a);
+   private void addPair(String var1, String var2) {
+      if (!var1.equals(var2)) {
+         this.customPairs.computeIfAbsent(var1, var0 -> new LinkedHashSet<>()).add(var2);
+         this.customPairs.computeIfAbsent(var2, var0 -> new LinkedHashSet<>()).add(var1);
       }
    }
 
-   private void removePair(String a, String b) {
-      Set<String> set = this.customPairs.get(a);
-      if (set != null) {
-         set.remove(b);
-         if (set.isEmpty()) {
-            this.customPairs.remove(a);
+   private void removePair(String var1, String var2) {
+      Set var3 = this.customPairs.get(var1);
+      if (var3 != null) {
+         var3.remove(var2);
+         if (var3.isEmpty()) {
+            this.customPairs.remove(var1);
          }
       }
 
-      Set<String> back = this.customPairs.get(b);
-      if (back != null) {
-         back.remove(a);
-         if (back.isEmpty()) {
-            this.customPairs.remove(b);
+      Set var4 = this.customPairs.get(var2);
+      if (var4 != null) {
+         var4.remove(var1);
+         if (var4.isEmpty()) {
+            this.customPairs.remove(var2);
          }
       }
    }
 
-   private void addVanilla(String customId, String... vanillaKeys) {
-      Set<String> set = this.vanillaPairs.computeIfAbsent(customId, k -> new LinkedHashSet<>());
-      set.addAll(Arrays.asList(vanillaKeys));
+   private void addVanilla(String var1, String... var2) {
+      Set var3 = this.vanillaPairs.computeIfAbsent(var1, var0 -> new LinkedHashSet<>());
+      var3.addAll(Arrays.asList(var2));
    }
 
-   private static String text(String raw) {
-      return raw == null ? "" : raw.trim().toLowerCase(Locale.ROOT);
+   private static String text(String var0) {
+      return var0 == null ? "" : var0.trim().toLowerCase(Locale.ROOT);
    }
 
    public boolean enabled() {
       return this.enabled;
    }
 
-   public List<String> check(Player player, ItemStack item, Map<String, Integer> enchants) {
-      List<String> problems = new ArrayList<>();
-      if (this.enabled && enchants != null && !enchants.isEmpty()) {
-         for (Entry<String, Set<String>> entry : this.customPairs.entrySet()) {
-            String a = entry.getKey();
-            if (enchants.containsKey(a)) {
-               for (String b : entry.getValue()) {
-                  if (a.compareTo(b) <= 0 && enchants.containsKey(b)) {
-                     problems.add(name(a) + " 与 " + name(b) + " 互斥，不能同时附在同一件物品上");
+   public List<String> check(Player var1, ItemStack var2, Map<String, Integer> var3) {
+      ArrayList var4 = new ArrayList();
+      if (this.enabled && var3 != null && !var3.isEmpty()) {
+         for (Entry var6 : this.customPairs.entrySet()) {
+            String var7 = (String)var6.getKey();
+            if (var3.containsKey(var7)) {
+               for (String var9 : (Set<String>)var6.getValue()) {
+                  if (var7.compareTo(var9) <= 0 && var3.containsKey(var9)) {
+                     var4.add(name(var7) + " 与 " + name(var9) + " 互斥，不能同时附在同一件物品上");
                   }
                }
             }
          }
 
-         Map<Enchantment, Integer> vanilla = this.vanillaEnchants(item);
-         if (!vanilla.isEmpty()) {
-            for (String id : enchants.keySet()) {
-               Set<String> forbidden = this.vanillaPairs.get(id);
-               if (forbidden != null && !forbidden.isEmpty()) {
-                  for (Enchantment enchant : vanilla.keySet()) {
-                     String key = enchantKey(enchant);
-                     if (key != null && forbidden.contains(key)) {
-                        problems.add(name(id) + " 与原版「" + vanillaName(key) + "」互斥");
+         Map<Enchantment, Integer> var12 = this.vanillaEnchants(var2);
+         if (!var12.isEmpty()) {
+            for (String var15 : var3.keySet()) {
+               Set var17 = this.vanillaPairs.get(var15);
+               if (var17 != null && !var17.isEmpty()) {
+                  for (Enchantment var10 : var12.keySet()) {
+                     String var11 = enchantKey(var10);
+                     if (var11 != null && var17.contains(var11)) {
+                        var4.add(name(var15) + " 与原版「" + vanillaName(var11) + "」互斥");
                      }
                   }
                }
             }
          }
 
-         for (ConflictRules.Group group : this.groups) {
-            int count = 0;
+         for (ConflictRules.Group var16 : this.groups) {
+            int var18 = 0;
 
-            for (String member : group.members) {
-               if (enchants.containsKey(member)) {
-                  count++;
+            for (String var22 : var16.members) {
+               if (var3.containsKey(var22)) {
+                  var18++;
                }
             }
 
-            if (group.countSet && player != null) {
-               count += this.countOnArmor(player, group, item);
+            if (var16.countSet && var1 != null) {
+               var18 += this.countOnArmor(var1, var16, var2);
             }
 
-            if (count > group.max) {
-               StringBuilder sb = new StringBuilder();
+            if (var18 > var16.max) {
+               StringBuilder var21 = new StringBuilder();
 
-               for (String memberx : group.members) {
-                  if (sb.length() > 0) {
-                     sb.append(" / ");
+               for (String var24 : var16.members) {
+                  if (var21.length() > 0) {
+                     var21.append(" / ");
                   }
 
-                  sb.append(name(memberx));
+                  var21.append(name(var24));
                }
 
-               problems.add("「" + sb + "」这类最多同时存在 " + group.max + " 条，当前 " + count + " 条");
+               var4.add("「" + var21 + "」这类最多同时存在 " + var16.max + " 条，当前 " + var18 + " 条");
             }
          }
 
-         return problems;
+         return var4;
       } else {
-         return problems;
+         return var4;
       }
    }
 
-   private int countOnArmor(Player player, ConflictRules.Group group, ItemStack target) {
-      if (player == null) {
+   private int countOnArmor(Player var1, ConflictRules.Group var2, ItemStack var3) {
+      if (var1 == null) {
          return 0;
       } else {
-         PlayerInventory inventory = player.getInventory();
-         ItemStack[] armor = new ItemStack[]{inventory.getHelmet(), inventory.getChestplate(), inventory.getLeggings(), inventory.getBoots()};
-         int count = 0;
+         PlayerInventory var4 = var1.getInventory();
+         ItemStack[] var5 = new ItemStack[]{var4.getHelmet(), var4.getChestplate(), var4.getLeggings(), var4.getBoots()};
+         int var6 = 0;
 
-         for (ItemStack piece : armor) {
-            if (piece != null && !piece.getType().isAir() && (target == null || !piece.equals(target))) {
-               Map<String, Integer> data = this.plugin.store().read(piece);
+         for (ItemStack var10 : var5) {
+            if (var10 != null && !var10.getType().isAir() && (var3 == null || !var10.equals(var3))) {
+               Map var11 = this.plugin.store().read(var10);
 
-               for (String member : group.members) {
-                  if (data.containsKey(member)) {
-                     count++;
+               for (String var13 : var2.members) {
+                  if (var11.containsKey(var13)) {
+                     var6++;
                   }
                }
             }
          }
 
-         return count;
+         return var6;
       }
    }
 
-   private Map<Enchantment, Integer> vanillaEnchants(ItemStack item) {
-      Map<Enchantment, Integer> out = new LinkedHashMap<>();
-      if (item != null && !item.getType().isAir()) {
-         ItemMeta meta = item.getItemMeta();
-         if (meta == null) {
-            return out;
+   private Map<Enchantment, Integer> vanillaEnchants(ItemStack var1) {
+      LinkedHashMap var2 = new LinkedHashMap();
+      if (var1 != null && !var1.getType().isAir()) {
+         ItemMeta var3 = var1.getItemMeta();
+         if (var3 == null) {
+            return var2;
          } else {
-            out.putAll(meta.getEnchants());
-            if (meta instanceof EnchantmentStorageMeta storage) {
-               out.putAll(storage.getStoredEnchants());
+            var2.putAll(var3.getEnchants());
+            if (var3 instanceof EnchantmentStorageMeta var4) {
+               var2.putAll(var4.getStoredEnchants());
             }
 
-            return out;
+            return var2;
          }
       } else {
-         return out;
+         return var2;
       }
    }
 
-   private static String enchantKey(Enchantment enchant) {
+   private static String enchantKey(Enchantment var0) {
       try {
-         if (enchant.getKey() != null) {
-            return enchant.getKey().getKey();
+         if (var0.getKey() != null) {
+            return var0.getKey().getKey();
          }
       } catch (Throwable var2) {
       }
@@ -267,14 +270,14 @@ public final class ConflictRules {
       return null;
    }
 
-   private static String name(String id) {
-      MoreEnchantment plugin = MoreEnchantment.instance();
-      CustomEnchant enchant = plugin == null ? null : plugin.registry().get(id);
-      return enchant == null ? id : enchant.display();
+   private static String name(String var0) {
+      MoreEnchantment var1 = MoreEnchantment.instance();
+      CustomEnchant var2 = var1 == null ? null : var1.registry().get(var0);
+      return var2 == null ? var0 : var2.display();
    }
 
-   public static String vanillaName(String key) {
-      switch (key) {
+   public static String vanillaName(String var0) {
+      switch (var0) {
          case "mending":
             return "经验修补";
          case "infinity":
@@ -315,89 +318,97 @@ public final class ConflictRules {
             return "破甲";
          case "wind_burst":
             return "风爆";
+         case "riptide":
+            return "激流";
+         case "loyalty":
+            return "忠诚";
+         case "impaling":
+            return "穿刺";
+         case "channeling":
+            return "引雷";
          default:
-            return key;
+            return var0;
       }
    }
 
    public List<String> describe() {
-      List<String> lines = new ArrayList<>();
+      ArrayList var1 = new ArrayList();
       if (!this.enabled) {
-         lines.add("§7互斥检查已关闭（conflicts.enabled=false）");
-         return lines;
+         var1.add("§7互斥检查已关闭（conflicts.enabled=false）");
+         return var1;
       } else {
-         for (Entry<String, Set<String>> entry : this.customPairs.entrySet()) {
-            for (String other : entry.getValue()) {
-               if (entry.getKey().compareTo(other) < 0) {
-                  lines.add("§b" + name(entry.getKey()) + " §7↔ §b" + name(other) + " §8(同类互斥)");
+         for (Entry var3 : this.customPairs.entrySet()) {
+            for (String var5 : (Set<String>)var3.getValue()) {
+               if (((String)var3.getKey()).compareTo(var5) < 0) {
+                  var1.add("§b" + name((String)var3.getKey()) + " §7↔ §b" + name(var5) + " §8(同类互斥)");
                }
             }
          }
 
-         for (Entry<String, Set<String>> entry : this.vanillaPairs.entrySet()) {
-            StringBuilder sb = new StringBuilder();
+         for (Entry var9 : this.vanillaPairs.entrySet()) {
+            StringBuilder var11 = new StringBuilder();
 
-            for (String v : entry.getValue()) {
-               if (sb.length() > 0) {
-                  sb.append(" / ");
+            for (String var6 : (Set<String>)var9.getValue()) {
+               if (var11.length() > 0) {
+                  var11.append(" / ");
                }
 
-               sb.append(vanillaName(v));
+               var11.append(vanillaName(var6));
             }
 
-            lines.add("§b" + name(entry.getKey()) + " §7↔ 原版 §e" + sb + " §8(原版互斥)");
+            var1.add("§b" + name((String)var9.getKey()) + " §7↔ 原版 §e" + var11 + " §8(原版互斥)");
          }
 
-         for (ConflictRules.Group group : this.groups) {
-            StringBuilder sb = new StringBuilder();
+         for (ConflictRules.Group var10 : this.groups) {
+            StringBuilder var12 = new StringBuilder();
 
-            for (String member : group.members) {
-               if (sb.length() > 0) {
-                  sb.append(" / ");
+            for (String var15 : var10.members) {
+               if (var12.length() > 0) {
+                  var12.append(" / ");
                }
 
-               sb.append(name(member));
+               var12.append(name(var15));
             }
 
-            lines.add("§7上限 §e" + group.max + " §7条：§b" + sb + " §8(" + (group.countSet ? "整套护甲" : "单件") + ")");
+            var1.add("§7上限 §e" + var10.max + " §7条：§b" + var12 + " §8(" + (var10.countSet ? "整套护甲" : "单件") + ")");
          }
 
-         return lines;
+         return var1;
       }
    }
 
-   public boolean conflictsWith(String a, String b) {
-      Set<String> set = this.customPairs.get(text(a));
-      return set != null && set.contains(text(b));
+   public boolean conflictsWith(String var1, String var2) {
+      Set var3 = this.customPairs.get(text(var1));
+      return var3 != null && var3.contains(text(var2));
    }
 
-   public boolean conflictsWithVanilla(String customId, String vanillaKey) {
-      if (vanillaKey == null) {
+   public boolean conflictsWithVanilla(String var1, String var2) {
+      if (var2 == null) {
          return false;
       } else {
-         Set<String> set = this.vanillaPairs.get(text(customId));
-         return set != null && set.contains(text(vanillaKey));
+         Set var3 = this.vanillaPairs.get(text(var1));
+         return var3 != null && var3.contains(text(var2));
       }
    }
 
-   public Set<String> conflictsOf(String id) {
-      return this.customPairs.getOrDefault(text(id), Collections.emptySet());
+   public Set<String> conflictsOf(String var1) {
+      return this.customPairs.getOrDefault(text(var1), Collections.emptySet());
    }
 
-   public static Enchantment resolveVanilla(String key) {
+   public static Enchantment resolveVanilla(String var0) {
       try {
-         Method method = Enchantment.class.getMethod("getByKey", NamespacedKey.class);
-         Object value = method.invoke(null, NamespacedKey.minecraft(key));
-         if (value instanceof Enchantment) {
-            return (Enchantment)value;
+         Method var1 = Enchantment.class.getMethod("getByKey", NamespacedKey.class);
+         Object var2 = var1.invoke(null, NamespacedKey.minecraft(var0));
+         if (var2 instanceof Enchantment) {
+            return (Enchantment)var2;
          }
       } catch (Throwable var4) {
       }
 
       try {
-         Object value = Enchantment.class.getField(key.toUpperCase(Locale.ROOT)).get(null);
-         if (value instanceof Enchantment) {
-            return (Enchantment)value;
+         Object var5 = Enchantment.class.getField(var0.toUpperCase(Locale.ROOT)).get(null);
+         if (var5 instanceof Enchantment) {
+            return (Enchantment)var5;
          }
       } catch (Throwable var3) {
       }
@@ -411,11 +422,11 @@ public final class ConflictRules {
       public final int max;
       public final boolean countSet;
 
-      Group(String name, List<String> members, int max, boolean countSet) {
-         this.name = name;
-         this.members = members;
-         this.max = max;
-         this.countSet = countSet;
+      Group(String var1, List<String> var2, int var3, boolean var4) {
+         this.name = var1;
+         this.members = var2;
+         this.max = var3;
+         this.countSet = var4;
       }
    }
 }

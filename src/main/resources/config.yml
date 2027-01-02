@@ -266,6 +266,59 @@ enchantments:
     bonus-per-level: 0.08
     max-bonus: 0.5
 
+  # ===== 三叉戟（Trident）附魔，1.20+ 注册 =====
+  # 潮涌：投掷命中把目标拽向自己，并附加拉拽伤害
+  tidepull:
+    enabled: true
+    # 每级拉拽力度（格/加速度），实际 = 数值 × 等级
+    strength-per-level: 0.32
+    max-strength: 1.8
+    # 拉拽时附带的一点上抬，避免目标直接贴地
+    lift: 0.22
+    # 每级额外伤害（点）
+    bonus-per-level: 0.6
+  # 裂空：投掷速度更快，且飞行距离越远命中伤害越高
+  skyrend:
+    enabled: true
+    speed-per-level: 0.07
+    max-speed-bonus: 0.45
+    # 每飞 1 格、每级增加的伤害比例
+    damage-per-block-per-level: 0.02
+    max-bonus: 0.8
+    # 低于这个距离不触发特效
+    min-distance: 4.0
+  # 海啸：投掷命中/落地时掀起水浪，范围伤害 + 击退
+  tsunami:
+    enabled: true
+    radius: 3.0
+    radius-per-level: 0.2
+    # 每级基础伤害（点），会按距离衰减
+    damage-per-level: 1.6
+    # 直接命中生物时，对周围目标只造成这个比例的伤害（被打中的目标另算正常伤害）
+    direct-hit-multiplier: 0.6
+    knockback: 0.5
+    lift: 0.3
+    max-targets: 6
+    distance-falloff: true
+  # 深渊之牙：命中时无视目标一部分护甲减伤（近战 + 投掷）
+  abyssalfang:
+    enabled: true
+    armor-ignore-per-level: 0.08
+    max-ignore: 0.6
+    # 每点护甲约等于多少减伤（原版约为 0.04）
+    armor-per-point: 0.04
+    max-armor-reduction: 0.8
+  # 海神庇护：手持三叉戟时减伤，水中/雨中效果翻倍，并反震近战攻击者
+  tritonward:
+    enabled: true
+    reduction-per-level: 0.03
+    max-reduction: 0.15
+    wet-multiplier: 2.0
+    max-wet-reduction: 0.3
+    # 每级反震伤害（点）
+    reflect-per-level: 0.5
+    reflect-cooldown-seconds: 2
+
 messages:
   prefix: "&8[&bMoreEnchantment&8] &r"
   no-permission: "&c你没有权限执行这个命令。"

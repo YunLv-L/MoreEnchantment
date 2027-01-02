@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.yunlv.moreenchantment.MoreEnchantment;
+import net.yunlv.moreenchantment.enchant.impl.AbyssalFang;
 import net.yunlv.moreenchantment.enchant.impl.Aftershock;
 import net.yunlv.moreenchantment.enchant.impl.AutoSmelt;
 import net.yunlv.moreenchantment.enchant.impl.Bastion;
@@ -39,11 +40,15 @@ import net.yunlv.moreenchantment.enchant.impl.Rend;
 import net.yunlv.moreenchantment.enchant.impl.Shield;
 import net.yunlv.moreenchantment.enchant.impl.Shockwave;
 import net.yunlv.moreenchantment.enchant.impl.Skewer;
+import net.yunlv.moreenchantment.enchant.impl.Skyrend;
 import net.yunlv.moreenchantment.enchant.impl.Snipe;
 import net.yunlv.moreenchantment.enchant.impl.Sunder;
 import net.yunlv.moreenchantment.enchant.impl.Telepathy;
 import net.yunlv.moreenchantment.enchant.impl.Thrust;
 import net.yunlv.moreenchantment.enchant.impl.Thunder;
+import net.yunlv.moreenchantment.enchant.impl.Tidepull;
+import net.yunlv.moreenchantment.enchant.impl.TritonWard;
+import net.yunlv.moreenchantment.enchant.impl.Tsunami;
 import net.yunlv.moreenchantment.enchant.impl.Whirl;
 import net.yunlv.moreenchantment.util.Compat;
 import org.bukkit.inventory.ItemStack;
@@ -52,59 +57,67 @@ public final class EnchantRegistry {
    private final MoreEnchantment plugin;
    private final Map<String, CustomEnchant> byId = new LinkedHashMap<>();
 
-   public EnchantRegistry(MoreEnchantment plugin) {
-      this.plugin = plugin;
-      this.register(new Lifesteal(plugin));
-      this.register(new Critical(plugin));
-      this.register(new Thunder(plugin));
-      this.register(new PoisonBlade(plugin));
-      this.register(new Frost(plugin));
-      this.register(new Bleed(plugin));
-      this.register(new Execute(plugin));
-      this.register(new Frenzy(plugin));
-      this.register(new Dodge(plugin));
-      this.register(new Reflect(plugin));
-      this.register(new GuardianAngel(plugin));
-      this.register(new Bastion(plugin));
-      this.register(new Shield(plugin));
-      this.register(new BlastGuard(plugin));
-      this.register(new ExplosiveArrow(plugin));
-      this.register(new Homing(plugin));
-      this.register(new Snipe(plugin));
-      this.register(new Multishot(plugin));
-      this.register(new FrostArrow(plugin));
-      this.register(new ChainMine(plugin));
-      this.register(new AutoSmelt(plugin));
-      this.register(new Telepathy(plugin));
-      this.register(new ExpBoost(plugin));
-      this.register(new FortunePlus(plugin));
-      this.register(new Haste(plugin));
-      this.register(new Enduring(plugin));
+   public EnchantRegistry(MoreEnchantment var1) {
+      this.plugin = var1;
+      this.register(new Lifesteal(var1));
+      this.register(new Critical(var1));
+      this.register(new Thunder(var1));
+      this.register(new PoisonBlade(var1));
+      this.register(new Frost(var1));
+      this.register(new Bleed(var1));
+      this.register(new Execute(var1));
+      this.register(new Frenzy(var1));
+      this.register(new Dodge(var1));
+      this.register(new Reflect(var1));
+      this.register(new GuardianAngel(var1));
+      this.register(new Bastion(var1));
+      this.register(new Shield(var1));
+      this.register(new BlastGuard(var1));
+      this.register(new ExplosiveArrow(var1));
+      this.register(new Homing(var1));
+      this.register(new Snipe(var1));
+      this.register(new Multishot(var1));
+      this.register(new FrostArrow(var1));
+      this.register(new ChainMine(var1));
+      this.register(new AutoSmelt(var1));
+      this.register(new Telepathy(var1));
+      this.register(new ExpBoost(var1));
+      this.register(new FortunePlus(var1));
+      this.register(new Haste(var1));
+      this.register(new Enduring(var1));
       if (Compat.hasMace()) {
-         this.register(new Quake(plugin));
-         this.register(new Sunder(plugin));
-         this.register(new Shockwave(plugin));
-         this.register(new Aftershock(plugin));
-         this.register(new Momentum(plugin));
-         this.register(new Potential(plugin));
-         this.register(new Impact(plugin));
+         this.register(new Quake(var1));
+         this.register(new Sunder(var1));
+         this.register(new Shockwave(var1));
+         this.register(new Aftershock(var1));
+         this.register(new Momentum(var1));
+         this.register(new Potential(var1));
+         this.register(new Impact(var1));
+      }
+
+      if (Compat.materialExists("TRIDENT")) {
+         this.register(new Tidepull(var1));
+         this.register(new Skyrend(var1));
+         this.register(new Tsunami(var1));
+         this.register(new AbyssalFang(var1));
+         this.register(new TritonWard(var1));
       }
 
       if (Compat.materialExists("WOODEN_SPEAR")) {
-         this.register(new Thrust(plugin));
-         this.register(new Skewer(plugin));
-         this.register(new Rend(plugin));
-         this.register(new Whirl(plugin));
-         this.register(new HeartPierce(plugin));
+         this.register(new Thrust(var1));
+         this.register(new Skewer(var1));
+         this.register(new Rend(var1));
+         this.register(new Whirl(var1));
+         this.register(new HeartPierce(var1));
       }
    }
 
-   private void register(CustomEnchant enchant) {
-      this.byId.put(enchant.id(), enchant);
+   private void register(CustomEnchant var1) {
+      this.byId.put(var1.id(), var1);
    }
 
-   public CustomEnchant get(String id) {
-      return id == null ? null : this.byId.get(id.toLowerCase(Locale.ROOT));
+   public CustomEnchant get(String var1) {
+      return var1 == null ? null : this.byId.get(var1.toLowerCase(Locale.ROOT));
    }
 
    public Collection<CustomEnchant> all() {
@@ -112,26 +125,26 @@ public final class EnchantRegistry {
    }
 
    public List<CustomEnchant> enabled() {
-      List<CustomEnchant> list = new ArrayList<>();
+      ArrayList var1 = new ArrayList();
 
-      for (CustomEnchant enchant : this.byId.values()) {
-         if (enchant.enabled()) {
-            list.add(enchant);
+      for (CustomEnchant var3 : this.byId.values()) {
+         if (var3.enabled()) {
+            var1.add(var3);
          }
       }
 
-      return list;
+      return var1;
    }
 
-   public List<CustomEnchant> forItem(ItemStack item) {
-      List<CustomEnchant> list = new ArrayList<>();
+   public List<CustomEnchant> forItem(ItemStack var1) {
+      ArrayList var2 = new ArrayList();
 
-      for (CustomEnchant enchant : this.byId.values()) {
-         if (enchant.enabled() && enchant.target().accepts(item)) {
-            list.add(enchant);
+      for (CustomEnchant var4 : this.byId.values()) {
+         if (var4.enabled() && var4.target().accepts(var1)) {
+            var2.add(var4);
          }
       }
 
-      return list;
+      return var2;
    }
 }
