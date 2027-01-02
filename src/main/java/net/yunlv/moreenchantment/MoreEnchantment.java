@@ -9,18 +9,22 @@ import net.yunlv.moreenchantment.listener.CombatListener;
 import net.yunlv.moreenchantment.listener.LoreRefreshListener;
 import net.yunlv.moreenchantment.listener.ToolListener;
 import net.yunlv.moreenchantment.util.Cooldown;
+import net.yunlv.moreenchantment.util.FallTracker;
 import net.yunlv.moreenchantment.util.HasteTask;
 import net.yunlv.moreenchantment.util.HomingArrows;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 public final class MoreEnchantment extends JavaPlugin {
    private EnchantRegistry registry;
    private EnchantStore store;
    private Cooldown cooldowns;
    private HomingArrows homingArrows;
+   private boolean internalDamage;
+   private BukkitTask fallTask;
    private HasteTask hasteTask;
 
    public void onEnable() {
@@ -31,6 +35,7 @@ public final class MoreEnchantment extends JavaPlugin {
       this.registry = new EnchantRegistry(this);
       this.homingArrows = new HomingArrows(this);
       this.hasteTask = new HasteTask(this);
+      this.fallTask = Bukkit.getScheduler().runTaskTimer(this, FallTracker::tick, 1L, 1L);
       Bukkit.getPluginManager().registerEvents(new CombatListener(this), this);
       Bukkit.getPluginManager().registerEvents(new ToolListener(this), this);
       Bukkit.getPluginManager().registerEvents(new ApplyListener(this), this);
@@ -48,6 +53,21 @@ public final class MoreEnchantment extends JavaPlugin {
       this.getLogger().info("已加载 " + this.registry.all().size() + " 个自定义附魔。");
    }
 
+   public boolean internalDamage() {
+      return this.internalDamage;
+   }
+
+   public void runInternal(Runnable action) {
+      boolean previous = this.internalDamage;
+      this.internalDamage = true;
+
+      try {
+         action.run();
+      } finally {
+         this.internalDamage = previous;
+      }
+   }
+
    public void onDisable() {
       if (this.homingArrows != null) {
          this.homingArrows.stop();
@@ -55,6 +75,11 @@ public final class MoreEnchantment extends JavaPlugin {
 
       if (this.hasteTask != null) {
          this.hasteTask.stop();
+      }
+
+      if (this.fallTask != null) {
+         this.fallTask.cancel();
+         this.fallTask = null;
       }
    }
 

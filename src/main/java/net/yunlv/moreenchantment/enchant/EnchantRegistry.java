@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import net.yunlv.moreenchantment.MoreEnchantment;
+import net.yunlv.moreenchantment.enchant.impl.Aftershock;
 import net.yunlv.moreenchantment.enchant.impl.AutoSmelt;
 import net.yunlv.moreenchantment.enchant.impl.Bastion;
 import net.yunlv.moreenchantment.enchant.impl.Bleed;
@@ -22,11 +23,20 @@ import net.yunlv.moreenchantment.enchant.impl.GuardianAngel;
 import net.yunlv.moreenchantment.enchant.impl.Haste;
 import net.yunlv.moreenchantment.enchant.impl.Homing;
 import net.yunlv.moreenchantment.enchant.impl.Lifesteal;
+import net.yunlv.moreenchantment.enchant.impl.Momentum;
 import net.yunlv.moreenchantment.enchant.impl.PoisonBlade;
+import net.yunlv.moreenchantment.enchant.impl.Potential;
+import net.yunlv.moreenchantment.enchant.impl.Quake;
 import net.yunlv.moreenchantment.enchant.impl.Reflect;
+import net.yunlv.moreenchantment.enchant.impl.Rend;
+import net.yunlv.moreenchantment.enchant.impl.Shockwave;
+import net.yunlv.moreenchantment.enchant.impl.Skewer;
 import net.yunlv.moreenchantment.enchant.impl.Snipe;
+import net.yunlv.moreenchantment.enchant.impl.Sunder;
 import net.yunlv.moreenchantment.enchant.impl.Telepathy;
+import net.yunlv.moreenchantment.enchant.impl.Thrust;
 import net.yunlv.moreenchantment.enchant.impl.Thunder;
+import net.yunlv.moreenchantment.util.Compat;
 import org.bukkit.inventory.ItemStack;
 
 public final class EnchantRegistry {
@@ -55,6 +65,20 @@ public final class EnchantRegistry {
       this.register(new ExpBoost(plugin));
       this.register(new FortunePlus(plugin));
       this.register(new Haste(plugin));
+      if (Compat.hasMace()) {
+         this.register(new Quake(plugin));
+         this.register(new Sunder(plugin));
+         this.register(new Shockwave(plugin));
+         this.register(new Aftershock(plugin));
+         this.register(new Momentum(plugin));
+         this.register(new Potential(plugin));
+      }
+
+      if (Compat.materialExists("WOODEN_SPEAR")) {
+         this.register(new Thrust(plugin));
+         this.register(new Skewer(plugin));
+         this.register(new Rend(plugin));
+      }
    }
 
    private void register(CustomEnchant enchant) {

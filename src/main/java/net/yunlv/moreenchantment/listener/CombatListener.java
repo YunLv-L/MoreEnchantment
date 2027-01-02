@@ -4,6 +4,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
+import net.yunlv.moreenchantment.util.FallTracker;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -28,18 +29,23 @@ public final class CombatListener implements Listener {
       ignoreCancelled = true
    )
    public void onAttack(EntityDamageByEntityEvent event) {
-      if (event.getDamager() instanceof Player attacker) {
-         if (event.getEntity() instanceof LivingEntity victim) {
-            ItemStack var10 = attacker.getInventory().getItemInMainHand();
-            Map<String, Integer> data = this.plugin.store().read(var10);
+      if (!(event.getDamager() instanceof Player attacker) || this.plugin.internalDamage()) {
+         return;
+      }
 
-            for (Entry<String, Integer> entry : data.entrySet()) {
-               CustomEnchant enchant = this.plugin.registry().get(entry.getKey());
-               if (enchant != null && enchant.enabled()) {
-                  enchant.onAttack(attacker, victim, entry.getValue(), event);
-               }
+      if (event.getEntity() instanceof LivingEntity victim) {
+         ItemStack var10 = attacker.getInventory().getItemInMainHand();
+         Map<String, Integer> data = this.plugin.store().read(var10);
+
+         for (Entry<String, Integer> entry : data.entrySet()) {
+            CustomEnchant enchant = this.plugin.registry().get(entry.getKey());
+            if (enchant != null && enchant.enabled()) {
+               enchant.onAttack(attacker, victim, entry.getValue(), event);
             }
          }
+
+         FallTracker.clear(attacker);
+         return;
       }
    }
 

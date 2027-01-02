@@ -1,5 +1,6 @@
 package net.yunlv.moreenchantment.enchant;
 
+import net.yunlv.moreenchantment.util.Maces;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -7,6 +8,8 @@ public enum EnchantTarget {
    WEAPON,
    TOOL,
    ARMOR,
+   MACE,
+   SPEAR,
    BOW,
    ANY;
 
@@ -23,6 +26,8 @@ public enum EnchantTarget {
             || name.endsWith("_LEGGINGS")
             || name.endsWith("_BOOTS")
             || material == Material.ELYTRA;
+            case MACE -> Maces.isMace(item);
+            case SPEAR -> name.endsWith("_SPEAR");
             case BOW -> material == Material.BOW || material == Material.CROSSBOW;
             case ANY -> true;
          };
@@ -36,6 +41,8 @@ public enum EnchantTarget {
          case WEAPON -> "武器";
          case TOOL -> "工具";
          case ARMOR -> "护甲";
+         case MACE -> "重锤";
+         case SPEAR -> "矛";
          case BOW -> "弓弩";
          case ANY -> "任意";
       };

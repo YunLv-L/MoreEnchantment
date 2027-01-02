@@ -109,6 +109,60 @@ enchantments:
     enabled: true
     max-amplifier: 2
     duration-ticks: 60
+  # ===== 1.21+ 重锤（Mace）附魔，1.20.1 服不注册 =====
+  # 震地：下落砸击命中时，对落点周围其他生物造成范围伤害
+  quake:
+    enabled: true
+    # 至少下落这么多格才算砸击
+    min-fall: 1.5
+    radius: 3.0
+    damage-per-level: 1.5
+  # 裂甲：按目标护甲值追加伤害
+  sunder:
+    enabled: true
+    percent-per-level: 0.04
+    max-extra: 6.0
+  # 震荡：额外击退 + 高档位减速
+  shockwave:
+    enabled: true
+    knockback-per-level: 0.1
+    slow-from-level: 3
+    slow-ticks: 30
+  # 余震：砸击后目标缓慢 + 虚弱
+  aftershock:
+    enabled: true
+    smash-threshold: 0.8
+    base-ticks: 60
+    extra-ticks-per-level: 10
+  # 蓄势：连续锤同一目标伤害递增
+  momentum:
+    enabled: true
+    bonus-per-stack-per-level: 0.05
+    max-stacks: 5
+    reset-millis: 5000
+  # 势能：下落越高伤害越高
+  potential:
+    enabled: true
+    smash-threshold: 0.8
+    bonus-per-block-per-level: 0.05
+    max-bonus: 1.0
+  # ===== 1.21.11+ 矛附魔，1.20.1 服不注册 =====
+  # 突刺：冲刺命中加伤
+  thrust:
+    enabled: true
+    bonus-per-level: 0.08
+    # 水平速度平方阈值（0.008 约等于 0.09 格/tick，冲刺时约 0.017）
+    min-speed: 0.008
+  # 贯穿：打到目标身后的另一个生物
+  skewer:
+    enabled: true
+    max-distance: 4.0
+    percent-per-level: 0.10
+  # 撕裂：命中临时削护甲
+  rend:
+    enabled: true
+    armor-per-level: 1.0
+    duration-ticks: 100
   # 护甲：概率完全免疫本次伤害
   dodge:
     enabled: true
