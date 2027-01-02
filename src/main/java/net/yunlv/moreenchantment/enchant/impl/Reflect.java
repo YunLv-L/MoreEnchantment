@@ -15,7 +15,7 @@ public final class Reflect extends CustomEnchant {
    private boolean reflecting;
 
    public Reflect(MoreEnchantment plugin) {
-      super(plugin, "reflect", "荆棘反伤", EnchantTarget.ARMOR, 3);
+      super(plugin, "reflect", "荆棘反伤", EnchantTarget.ARMOR, 5);
    }
 
    @Override

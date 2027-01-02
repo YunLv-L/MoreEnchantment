@@ -15,7 +15,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 public final class Lifesteal extends CustomEnchant {
    public Lifesteal(MoreEnchantment plugin) {
-      super(plugin, "lifesteal", "吸血", EnchantTarget.WEAPON, 3);
+      super(plugin, "lifesteal", "吸血", EnchantTarget.WEAPON, 5);
    }
 
    @Override

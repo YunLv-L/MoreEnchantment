@@ -13,7 +13,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 public final class ExplosiveArrow extends CustomEnchant {
    public ExplosiveArrow(MoreEnchantment plugin) {
-      super(plugin, "explosive", "爆裂箭", EnchantTarget.BOW, 3);
+      super(plugin, "explosive", "爆裂箭", EnchantTarget.BOW, 5);
    }
 
    @Override

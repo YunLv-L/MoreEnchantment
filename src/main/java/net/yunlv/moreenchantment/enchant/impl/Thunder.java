@@ -12,7 +12,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 public final class Thunder extends CustomEnchant {
    public Thunder(MoreEnchantment plugin) {
-      super(plugin, "thunder", "雷霆", EnchantTarget.WEAPON, 3);
+      super(plugin, "thunder", "雷霆", EnchantTarget.WEAPON, 5);
    }
 
    @Override

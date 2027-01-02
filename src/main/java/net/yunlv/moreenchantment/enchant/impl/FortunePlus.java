@@ -12,7 +12,7 @@ import org.bukkit.inventory.ItemStack;
 
 public final class FortunePlus extends CustomEnchant {
    public FortunePlus(MoreEnchantment plugin) {
-      super(plugin, "fortune", "幸运矿工", EnchantTarget.TOOL, 3);
+      super(plugin, "fortune", "幸运矿工", EnchantTarget.TOOL, 5);
    }
 
    @Override

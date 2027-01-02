@@ -56,7 +56,8 @@ public final class AcquisitionListener implements Listener {
                   List<CustomEnchant> pool = this.plugin.registry().enabled();
                   if (!pool.isEmpty()) {
                      CustomEnchant enchant = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-                     int level = 1 + ThreadLocalRandom.current().nextInt(Math.max(1, Math.min(2, enchant.maxLevel())));
+                     int bookMax = Math.max(1, Math.min(this.plugin.integer("sources.villager-trade.max-level", 3), enchant.maxLevel()));
+                     int level = 1 + ThreadLocalRandom.current().nextInt(bookMax);
                      ItemStack book = this.plugin.store().createBook(enchant.id(), level);
                      if (book != null) {
                         int min = Math.max(1, this.plugin.integer("sources.villager-trade.min-price", 8));
@@ -84,7 +85,8 @@ public final class AcquisitionListener implements Listener {
             List<CustomEnchant> pool = this.plugin.registry().enabled();
             if (!pool.isEmpty()) {
                CustomEnchant enchant = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-               int level = 1 + ThreadLocalRandom.current().nextInt(Math.max(1, Math.min(2, enchant.maxLevel())));
+               int bookMax = Math.max(1, Math.min(this.plugin.integer("sources.chest-loot.max-level", 3), enchant.maxLevel()));
+               int level = 1 + ThreadLocalRandom.current().nextInt(bookMax);
                ItemStack book = this.plugin.store().createBook(enchant.id(), level);
                if (book != null) {
                   List<ItemStack> loot = new ArrayList<>(event.getLoot());

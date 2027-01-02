@@ -12,7 +12,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 public final class Critical extends CustomEnchant {
    public Critical(MoreEnchantment plugin) {
-      super(plugin, "crit", "暴击", EnchantTarget.WEAPON, 3);
+      super(plugin, "crit", "暴击", EnchantTarget.WEAPON, 5);
    }
 
    @Override

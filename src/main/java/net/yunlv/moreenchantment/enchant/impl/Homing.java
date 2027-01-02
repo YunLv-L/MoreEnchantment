@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 
 public final class Homing extends CustomEnchant {
    public Homing(MoreEnchantment plugin) {
-      super(plugin, "homing", "追踪箭", EnchantTarget.BOW, 3);
+      super(plugin, "homing", "追踪箭", EnchantTarget.BOW, 5);
    }
 
    @Override

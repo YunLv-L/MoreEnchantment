@@ -15,7 +15,7 @@ import org.bukkit.potion.PotionEffectType;
 
 public final class PoisonBlade extends CustomEnchant {
    public PoisonBlade(MoreEnchantment plugin) {
-      super(plugin, "poison", "剧毒", EnchantTarget.WEAPON, 3);
+      super(plugin, "poison", "剧毒", EnchantTarget.WEAPON, 5);
    }
 
    @Override

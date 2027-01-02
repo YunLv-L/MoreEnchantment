@@ -11,7 +11,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 
 public final class Dodge extends CustomEnchant {
    public Dodge(MoreEnchantment plugin) {
-      super(plugin, "dodge", "闪避", EnchantTarget.ARMOR, 3);
+      super(plugin, "dodge", "闪避", EnchantTarget.ARMOR, 5);
    }
 
    @Override

@@ -8,7 +8,7 @@ import org.bukkit.event.player.PlayerExpChangeEvent;
 
 public final class ExpBoost extends CustomEnchant {
    public ExpBoost(MoreEnchantment plugin) {
-      super(plugin, "expboost", "经验加成", EnchantTarget.TOOL, 3);
+      super(plugin, "expboost", "经验加成", EnchantTarget.TOOL, 5);
    }
 
    @Override

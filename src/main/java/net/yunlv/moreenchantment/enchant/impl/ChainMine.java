@@ -16,7 +16,7 @@ import org.bukkit.inventory.ItemStack;
 
 public final class ChainMine extends CustomEnchant {
    public ChainMine(MoreEnchantment plugin) {
-      super(plugin, "chainmine", "连锁挖掘", EnchantTarget.TOOL, 3);
+      super(plugin, "chainmine", "连锁挖掘", EnchantTarget.TOOL, 5);
    }
 
    @Override

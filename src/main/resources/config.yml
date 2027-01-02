@@ -34,12 +34,16 @@ sources:
     enabled: true
     #  librarian 图书管理员生成新交易时，替换为自定义附魔书的概率
     chance: 0.20
+    # 卖出的附魔书最高等级（1 = 只卖 I 级书）
+    max-level: 3
     min-price: 8
     max-price: 32
   chest-loot:
     enabled: true
     # 自然生成箱子中追加一本自定义附魔书的概率
     chance: 0.10
+    # 箱子里附魔书的最高等级
+    max-level: 3
 
 # ============================================================
 #  附魔列表：每项都可单独 enabled: false 关闭
