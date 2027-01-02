@@ -10,25 +10,33 @@ import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.impl.Aftershock;
 import net.yunlv.moreenchantment.enchant.impl.AutoSmelt;
 import net.yunlv.moreenchantment.enchant.impl.Bastion;
+import net.yunlv.moreenchantment.enchant.impl.BlastGuard;
 import net.yunlv.moreenchantment.enchant.impl.Bleed;
 import net.yunlv.moreenchantment.enchant.impl.ChainMine;
 import net.yunlv.moreenchantment.enchant.impl.Critical;
 import net.yunlv.moreenchantment.enchant.impl.Dodge;
+import net.yunlv.moreenchantment.enchant.impl.Enduring;
 import net.yunlv.moreenchantment.enchant.impl.Execute;
 import net.yunlv.moreenchantment.enchant.impl.ExpBoost;
 import net.yunlv.moreenchantment.enchant.impl.ExplosiveArrow;
 import net.yunlv.moreenchantment.enchant.impl.FortunePlus;
+import net.yunlv.moreenchantment.enchant.impl.Frenzy;
 import net.yunlv.moreenchantment.enchant.impl.Frost;
+import net.yunlv.moreenchantment.enchant.impl.FrostArrow;
 import net.yunlv.moreenchantment.enchant.impl.GuardianAngel;
 import net.yunlv.moreenchantment.enchant.impl.Haste;
+import net.yunlv.moreenchantment.enchant.impl.HeartPierce;
 import net.yunlv.moreenchantment.enchant.impl.Homing;
+import net.yunlv.moreenchantment.enchant.impl.Impact;
 import net.yunlv.moreenchantment.enchant.impl.Lifesteal;
 import net.yunlv.moreenchantment.enchant.impl.Momentum;
+import net.yunlv.moreenchantment.enchant.impl.Multishot;
 import net.yunlv.moreenchantment.enchant.impl.PoisonBlade;
 import net.yunlv.moreenchantment.enchant.impl.Potential;
 import net.yunlv.moreenchantment.enchant.impl.Quake;
 import net.yunlv.moreenchantment.enchant.impl.Reflect;
 import net.yunlv.moreenchantment.enchant.impl.Rend;
+import net.yunlv.moreenchantment.enchant.impl.Shield;
 import net.yunlv.moreenchantment.enchant.impl.Shockwave;
 import net.yunlv.moreenchantment.enchant.impl.Skewer;
 import net.yunlv.moreenchantment.enchant.impl.Snipe;
@@ -36,6 +44,7 @@ import net.yunlv.moreenchantment.enchant.impl.Sunder;
 import net.yunlv.moreenchantment.enchant.impl.Telepathy;
 import net.yunlv.moreenchantment.enchant.impl.Thrust;
 import net.yunlv.moreenchantment.enchant.impl.Thunder;
+import net.yunlv.moreenchantment.enchant.impl.Whirl;
 import net.yunlv.moreenchantment.util.Compat;
 import org.bukkit.inventory.ItemStack;
 
@@ -52,19 +61,25 @@ public final class EnchantRegistry {
       this.register(new Frost(plugin));
       this.register(new Bleed(plugin));
       this.register(new Execute(plugin));
+      this.register(new Frenzy(plugin));
       this.register(new Dodge(plugin));
       this.register(new Reflect(plugin));
       this.register(new GuardianAngel(plugin));
       this.register(new Bastion(plugin));
+      this.register(new Shield(plugin));
+      this.register(new BlastGuard(plugin));
       this.register(new ExplosiveArrow(plugin));
       this.register(new Homing(plugin));
       this.register(new Snipe(plugin));
+      this.register(new Multishot(plugin));
+      this.register(new FrostArrow(plugin));
       this.register(new ChainMine(plugin));
       this.register(new AutoSmelt(plugin));
       this.register(new Telepathy(plugin));
       this.register(new ExpBoost(plugin));
       this.register(new FortunePlus(plugin));
       this.register(new Haste(plugin));
+      this.register(new Enduring(plugin));
       if (Compat.hasMace()) {
          this.register(new Quake(plugin));
          this.register(new Sunder(plugin));
@@ -72,12 +87,15 @@ public final class EnchantRegistry {
          this.register(new Aftershock(plugin));
          this.register(new Momentum(plugin));
          this.register(new Potential(plugin));
+         this.register(new Impact(plugin));
       }
 
       if (Compat.materialExists("WOODEN_SPEAR")) {
          this.register(new Thrust(plugin));
          this.register(new Skewer(plugin));
          this.register(new Rend(plugin));
+         this.register(new Whirl(plugin));
+         this.register(new HeartPierce(plugin));
       }
    }
 

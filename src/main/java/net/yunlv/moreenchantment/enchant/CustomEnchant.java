@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerExpChangeEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
 public abstract class CustomEnchant {
@@ -73,6 +74,9 @@ public abstract class CustomEnchant {
    }
 
    public void onBlockBreak(Player player, Block block, int level, List<ItemStack> extraDrops) {
+   }
+
+   public void onItemDamage(Player player, int level, PlayerItemDamageEvent event) {
    }
 
    public void onExpGain(Player player, int level, PlayerExpChangeEvent event) {

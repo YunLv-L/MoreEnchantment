@@ -16,6 +16,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.player.PlayerItemDamageEvent;
 import org.bukkit.inventory.ItemStack;
 
 public final class ToolListener implements Listener {
@@ -24,6 +25,25 @@ public final class ToolListener implements Listener {
 
    public ToolListener(MoreEnchantment plugin) {
       this.plugin = plugin;
+   }
+
+   @EventHandler(
+      priority = EventPriority.HIGH,
+      ignoreCancelled = true
+   )
+   public void onItemDamage(PlayerItemDamageEvent event) {
+      ItemStack item = event.getItem();
+      if (item != null && !item.getType().isAir()) {
+         Map<String, Integer> data = this.plugin.store().read(item);
+         if (!data.isEmpty()) {
+            for (Entry<String, Integer> entry : data.entrySet()) {
+               CustomEnchant enchant = this.plugin.registry().get(entry.getKey());
+               if (enchant != null && enchant.enabled()) {
+                  enchant.onItemDamage(event.getPlayer(), entry.getValue(), event);
+               }
+            }
+         }
+      }
    }
 
    @EventHandler(

@@ -78,15 +78,15 @@ public final class CombatListener implements Listener {
    public void onArrowLaunch(ProjectileLaunchEvent event) {
       if (event.getEntity() instanceof Arrow arrow) {
          if (arrow.getShooter() instanceof Player shooter) {
-            ItemStack var9 = shooter.getInventory().getItemInMainHand();
-            Map<String, Integer> data = this.plugin.store().read(var9);
+            ItemStack var10 = shooter.getInventory().getItemInMainHand();
+            Map<String, Integer> data = this.plugin.store().read(var10);
             if (!data.isEmpty()) {
                this.plugin.store().write(arrow, data);
-               int level = data.getOrDefault("homing", 0);
-               if (level > 0) {
-                  CustomEnchant enchant = this.plugin.registry().get("homing");
+
+               for (Entry<String, Integer> entry : data.entrySet()) {
+                  CustomEnchant enchant = this.plugin.registry().get(entry.getKey());
                   if (enchant != null && enchant.enabled()) {
-                     enchant.onArrowLaunch(shooter, arrow, level);
+                     enchant.onArrowLaunch(shooter, arrow, entry.getValue());
                   }
                }
             }

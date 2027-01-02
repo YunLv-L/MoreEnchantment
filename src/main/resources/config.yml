@@ -207,6 +207,64 @@ enchantments:
   fortune:
     enabled: true
     chance-per-level: 0.10
+  # 武器：自身血量越低伤害越高（和处决互不冲突，一个看自己一个看目标）
+  frenzy:
+    enabled: true
+    # 自身生命低于该比例时触发
+    health-threshold: 0.5
+    bonus-per-level: 0.08
+    max-bonus: 0.6
+  # 护甲：受击后周期性获得伤害吸收
+  shield:
+    enabled: true
+    # 吸收等级：I~II = 4 点，III~IV = 8 点，V = 12 点
+    max-amplifier: 2
+    # 吸收持续 tick（100 = 5 秒）
+    duration-ticks: 100
+    cooldown-seconds: 8
+  # 护甲：只削减爆炸 / 弹射物 / 摔落三类伤害
+  blastguard:
+    enabled: true
+    reduction-per-level: 0.12
+    max-reduction: 0.6
+  # 弓弩：一次射出多支扇形箭
+  multishot:
+    enabled: true
+    arrows-per-level: 1
+    max-extra: 2
+    spread-degrees: 6.0
+    damage-multiplier: 0.7
+  # 弓弩：箭矢命中概率减速
+  frostarrow:
+    enabled: true
+    chance-per-level: 0.18
+    base-ticks: 40
+    extra-ticks-per-level: 10
+    max-amplifier: 1
+  # 工具：概率免除耐久消耗
+  enduring:
+    enabled: true
+    chance-per-level: 0.22
+    max-chance: 0.75
+  # 重锤：砸击时震开周围生物（不造成伤害）
+  impact:
+    enabled: true
+    radius: 4.0
+    strength-per-level: 0.6
+    upward: 0.35
+    min-fall: 1.5
+  # 矛：命中时横扫周围其他生物
+  whirl:
+    enabled: true
+    radius: 3.0
+    percent-per-level: 0.15
+    max-percent: 0.9
+    max-targets: 3
+  # 矛：对满血目标额外伤害
+  heartpierce:
+    enabled: true
+    bonus-per-level: 0.08
+    max-bonus: 0.5
 
 messages:
   prefix: "&8[&bMoreEnchantment&8] &r"
