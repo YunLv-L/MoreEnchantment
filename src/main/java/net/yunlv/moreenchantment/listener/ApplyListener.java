@@ -1,19 +1,35 @@
 package net.yunlv.moreenchantment.listener;
 
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Map.Entry;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
 import net.yunlv.moreenchantment.item.EnchantStore;
+import net.yunlv.moreenchantment.util.Roman;
+import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.PrepareAnvilEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.AnvilInventory;
+import org.bukkit.inventory.GrindstoneInventory;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public final class ApplyListener implements Listener {
+   private static final int ANVIL_FIRST_SLOT = 0;
+   private static final int ANVIL_SECOND_SLOT = 1;
+   private static final int ANVIL_RESULT_SLOT = 2;
+   private static final int GRINDSTONE_RESULT_SLOT = 2;
    private final MoreEnchantment plugin;
 
    public ApplyListener(MoreEnchantment plugin) {
@@ -26,52 +42,223 @@ public final class ApplyListener implements Listener {
    )
    public void onPrepareAnvil(PrepareAnvilEvent event) {
       AnvilInventory inventory = event.getInventory();
-      ItemStack target = inventory.getItem(0);
-      ItemStack bookItem = inventory.getItem(1);
-      if (target != null && !target.getType().isAir() && bookItem != null) {
-         EnchantStore.BookRef book = this.plugin.store().readBook(bookItem);
-         if (book != null) {
-            CustomEnchant enchant = this.plugin.registry().get(book.id);
-            if (enchant != null && enchant.enabled()) {
-               EnchantStore.BookRef baseBook = this.plugin.store().readBook(target);
-               if (baseBook != null) {
-                  if (baseBook.id.equals(enchant.id()) && baseBook.level < enchant.maxLevel()) {
-                     int level = Math.min(enchant.maxLevel(), baseBook.level + 1);
-                     event.setResult(this.plugin.store().createBook(enchant.id(), level));
-                  } else {
-                     event.setResult(null);
-                  }
-               } else if (!enchant.target().accepts(target)) {
-                  event.setResult(null);
+      ItemStack first = inventory.getItem(0);
+      ItemStack second = inventory.getItem(1);
+      if (!isEmpty(first) && !isEmpty(second)) {
+         if (this.plugin.store().readBook(first) != null || this.plugin.store().readBook(second) != null) {
+            event.setResult(this.computeResult(first, second));
+         }
+      }
+   }
+
+   private ItemStack computeResult(ItemStack first, ItemStack second) {
+      EnchantStore.BookRef bookFirst = this.plugin.store().readBook(first);
+      EnchantStore.BookRef bookSecond = this.plugin.store().readBook(second);
+      if (bookFirst != null && bookSecond != null) {
+         return this.mergeBooks(bookFirst, bookSecond);
+      } else if (bookFirst != null) {
+         return this.applyToItem(second, bookFirst);
+      } else {
+         return bookSecond != null ? this.applyToItem(first, bookSecond) : null;
+      }
+   }
+
+   private ItemStack mergeBooks(EnchantStore.BookRef a, EnchantStore.BookRef b) {
+      if (!a.id.equals(b.id)) {
+         return null;
+      } else {
+         CustomEnchant enchant = this.plugin.registry().get(a.id);
+         if (enchant != null && enchant.enabled()) {
+            int base = Math.max(a.level, b.level);
+            return base >= enchant.maxLevel() ? null : this.plugin.store().createBook(enchant.id(), Math.min(enchant.maxLevel(), base + 1));
+         } else {
+            return null;
+         }
+      }
+   }
+
+   private ItemStack applyToItem(ItemStack item, EnchantStore.BookRef book) {
+      CustomEnchant enchant = this.plugin.registry().get(book.id);
+      if (enchant != null && enchant.enabled()) {
+         if (!enchant.target().accepts(item)) {
+            return null;
+         } else {
+            int current = this.plugin.store().level(item, enchant.id());
+            if (current >= enchant.maxLevel()) {
+               return null;
+            } else {
+               int newLevel = Math.min(enchant.maxLevel(), Math.max(book.level, current + 1));
+               if (newLevel <= current) {
+                  return null;
                } else {
-                  int current = this.plugin.store().level(target, enchant.id());
-                  if (current >= enchant.maxLevel()) {
-                     event.setResult(null);
-                  } else {
-                     int newLevel = Math.min(enchant.maxLevel(), current + 1);
-                     ItemStack result = target.clone();
-                     if (this.plugin.store().apply(result, enchant.id(), newLevel)) {
-                        event.setResult(result);
-                     }
+                  ItemStack result = item.clone();
+                  return !this.plugin.store().setLevel(result, enchant.id(), newLevel) ? null : result;
+               }
+            }
+         }
+      } else {
+         return null;
+      }
+   }
+
+   @EventHandler(
+      priority = EventPriority.HIGHEST,
+      ignoreCancelled = true
+   )
+   public void onInventoryClick(InventoryClickEvent event) {
+      if (event.getWhoClicked() instanceof Player player) {
+         Inventory var6 = event.getView().getTopInventory();
+         if (event.getClickedInventory() == var6) {
+            if (var6 instanceof AnvilInventory anvil) {
+               this.handleAnvilTake(event, player, anvil);
+            } else if (var6 instanceof GrindstoneInventory grindstone) {
+               this.handleGrindstone(event, player, grindstone);
+            }
+         }
+      }
+   }
+
+   private void handleAnvilTake(InventoryClickEvent event, Player player, AnvilInventory inventory) {
+      if (event.getRawSlot() == 2) {
+         ItemStack first = inventory.getItem(0);
+         ItemStack second = inventory.getItem(1);
+         if (this.plugin.store().readBook(first) != null || this.plugin.store().readBook(second) != null) {
+            event.setCancelled(true);
+            ItemStack result = inventory.getItem(2);
+            if (isEmpty(result)) {
+               result = this.computeResult(first, second);
+            }
+
+            if (isEmpty(result)) {
+               player.sendMessage(this.explainFailure(first, second));
+            } else {
+               int cost = Math.max(0, this.plugin.integer("settings.anvil-level-cost", 0));
+               if (cost > 0 && player.getLevel() < cost) {
+                  player.sendMessage("§c经验等级不足：本次应用需要 " + cost + " 级。");
+               } else if (!event.isShiftClick() && !isEmpty(event.getCursor())) {
+                  player.sendMessage("§c请先清空光标上的物品再取结果。");
+               } else {
+                  if (cost > 0) {
+                     player.giveExpLevels(-cost);
                   }
+
+                  this.deliver(player, result, event.isShiftClick(), event);
+                  inventory.setItem(0, null);
+                  inventory.setItem(1, null);
+                  inventory.setItem(2, null);
+                  player.updateInventory();
+                  player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8F, 1.1F);
                }
             }
          }
       }
    }
 
+   private void handleGrindstone(InventoryClickEvent event, Player player, GrindstoneInventory inventory) {
+      if (event.getRawSlot() == 2) {
+         if (this.plugin.flag("settings.grindstone-support", true)) {
+            ItemStack input = inventory.getItem(0);
+            Map<String, Integer> data = this.plugin.store().read(input);
+            if (!data.isEmpty()) {
+               event.setCancelled(true);
+               if (!event.isShiftClick() && !isEmpty(event.getCursor())) {
+                  player.sendMessage("§c请先清空光标上的物品再取结果。");
+               } else {
+                  ItemStack cleaned = input.clone();
+                  this.plugin.store().clear(cleaned);
+                  this.stripVanillaEnchants(cleaned);
+                  boolean returnBooks = this.plugin.flag("settings.grindstone-returns-books", true);
+                  if (returnBooks) {
+                     for (Entry<String, Integer> entry : data.entrySet()) {
+                        ItemStack book = this.plugin.store().createBook(entry.getKey(), entry.getValue());
+                        if (book != null) {
+                           Map<Integer, ItemStack> leftover = player.getInventory().addItem(new ItemStack[]{book});
+
+                           for (ItemStack rest : leftover.values()) {
+                              player.getWorld().dropItemNaturally(player.getLocation(), rest);
+                           }
+                        }
+                     }
+                  }
+
+                  this.deliver(player, cleaned, event.isShiftClick(), event);
+                  inventory.setItem(0, null);
+                  inventory.setItem(1, null);
+                  inventory.setItem(2, null);
+                  player.updateInventory();
+                  player.playSound(player.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.8F, 1.0F);
+                  player.sendMessage(returnBooks ? "§7已剥离自定义附魔，附魔书已返还。" : "§7已剥离自定义附魔。");
+               }
+            }
+         }
+      }
+   }
+
+   private void stripVanillaEnchants(ItemStack item) {
+      ItemMeta meta = item.getItemMeta();
+      if (meta != null) {
+         for (Entry<Enchantment, Integer> entry : new ArrayList<Entry<Enchantment, Integer>>(meta.getEnchants().entrySet())) {
+            meta.removeEnchant(entry.getKey());
+         }
+
+         if (meta instanceof EnchantmentStorageMeta storage) {
+            for (Entry<Enchantment, Integer> entry : new ArrayList<Entry<Enchantment, Integer>>(storage.getStoredEnchants().entrySet())) {
+               storage.removeStoredEnchant(entry.getKey());
+            }
+         }
+
+         item.setItemMeta(meta);
+      }
+   }
+
+   private void deliver(Player player, ItemStack item, boolean shiftClick, InventoryClickEvent event) {
+      if (shiftClick) {
+         Map<Integer, ItemStack> leftover = player.getInventory().addItem(new ItemStack[]{item});
+
+         for (ItemStack rest : leftover.values()) {
+            player.getWorld().dropItemNaturally(player.getLocation(), rest);
+         }
+      } else {
+         event.setCursor(item);
+      }
+   }
+
+   private String explainFailure(ItemStack first, ItemStack second) {
+      EnchantStore.BookRef a = this.plugin.store().readBook(first);
+      EnchantStore.BookRef b = this.plugin.store().readBook(second);
+      if (a != null && b != null) {
+         return a.id.equals(b.id) ? this.plugin.message("max-level").replace("%enchant%", a.id) : "§c两本书的附魔种类不同，不能合并。";
+      } else {
+         EnchantStore.BookRef book = a != null ? a : b;
+         ItemStack item = a != null ? second : first;
+         CustomEnchant enchant = book == null ? null : this.plugin.registry().get(book.id);
+         if (enchant == null) {
+            return this.plugin.message("unknown-enchant").replace("%id%", book == null ? "?" : book.id);
+         } else {
+            return !enchant.target().accepts(item)
+               ? this.plugin.message("invalid-target").replace("%enchant%", enchant.display())
+               : this.plugin.message("max-level").replace("%enchant%", enchant.display());
+         }
+      }
+   }
+
+   private static boolean isEmpty(ItemStack item) {
+      return item == null || item.getType() == Material.AIR || item.getAmount() <= 0;
+   }
+
    @EventHandler(
       priority = EventPriority.HIGH,
-      ignoreCancelled = true
+      ignoreCancelled = false
    )
    public void onInteract(PlayerInteractEvent event) {
-      if (event.getAction().name().startsWith("RIGHT_CLICK")) {
+      if (event.getAction() == Action.RIGHT_CLICK_AIR || event.getAction() == Action.RIGHT_CLICK_BLOCK) {
          Player player = event.getPlayer();
          if (player.isSneaking()) {
-            EnchantStore.BookRef book = this.plugin.store().readBook(player.getInventory().getItemInMainHand());
+            ItemStack hand = player.getInventory().getItemInMainHand();
+            EnchantStore.BookRef book = this.plugin.store().readBook(hand);
             if (book != null) {
                ItemStack target = player.getInventory().getItemInOffHand();
-               if (target != null && !target.getType().isAir()) {
+               if (!isEmpty(target)) {
                   CustomEnchant enchant = this.plugin.registry().get(book.id);
                   if (enchant != null && enchant.enabled()) {
                      event.setCancelled(true);
@@ -82,18 +269,20 @@ public final class ApplyListener implements Listener {
                         if (current >= enchant.maxLevel()) {
                            player.sendMessage(this.plugin.message("max-level").replace("%enchant%", enchant.display()));
                         } else {
-                           int newLevel = Math.min(enchant.maxLevel(), current + 1);
-                           if (!this.plugin.store().apply(target, enchant.id(), newLevel)) {
+                           int newLevel = Math.min(enchant.maxLevel(), Math.max(book.level, current + 1));
+                           if (newLevel <= current) {
+                              player.sendMessage(this.plugin.message("not-upgraded").replace("%enchant%", enchant.display()));
+                           } else if (!this.plugin.store().setLevel(target, enchant.id(), newLevel)) {
                               player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
                            } else {
-                              ItemStack hand = player.getInventory().getItemInMainHand();
+                              player.getInventory().setItemInOffHand(target);
                               if (this.plugin.flag("settings.consume-book-on-interact", true)) {
-                                 hand.setAmount(hand.getAmount() - 1);
+                                 ItemStack newHand = hand.clone();
+                                 newHand.setAmount(newHand.getAmount() - 1);
+                                 player.getInventory().setItemInMainHand(newHand.getAmount() > 0 ? newHand : new ItemStack(Material.AIR));
                               }
 
-                              player.sendMessage(
-                                 this.plugin.message("applied").replace("%enchant%", enchant.display()).replace("%level%", String.valueOf(newLevel))
-                              );
+                              player.sendMessage(this.plugin.message("applied").replace("%enchant%", enchant.display()).replace("%level%", Roman.of(newLevel)));
                               player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8F, 1.2F);
                            }
                         }

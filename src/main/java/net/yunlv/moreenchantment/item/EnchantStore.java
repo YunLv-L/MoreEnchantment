@@ -94,32 +94,60 @@ public final class EnchantStore {
       return this.read(item).getOrDefault(id, 0);
    }
 
-   public boolean apply(ItemStack item, String id, int level) {
+   public boolean setLevel(ItemStack item, String id, int level) {
       CustomEnchant enchant = this.plugin.registry().get(id);
       if (enchant != null && item != null) {
-         if (!enchant.target().accepts(item)) {
+         if (level > 0 && !enchant.target().accepts(item)) {
             return false;
          } else {
             Map<String, Integer> data = this.read(item);
-            int current = data.getOrDefault(enchant.id(), 0);
             int capped = Math.min(level, enchant.maxLevel());
-            if (current < enchant.maxLevel() && capped > current) {
-               data.put(enchant.id(), capped);
-               ItemMeta meta = item.getItemMeta();
-               if (meta == null) {
-                  return false;
-               } else {
-                  this.write(meta, data);
-                  item.setItemMeta(meta);
-                  this.refreshLore(item);
-                  return true;
-               }
+            if (capped <= 0) {
+               data.remove(enchant.id());
             } else {
+               data.put(enchant.id(), capped);
+            }
+
+            ItemMeta meta = item.getItemMeta();
+            if (meta == null) {
                return false;
+            } else {
+               this.write(meta, data);
+               item.setItemMeta(meta);
+               this.refreshLore(item);
+               return true;
             }
          }
       } else {
          return false;
+      }
+   }
+
+   public boolean apply(ItemStack item, String id, int level) {
+      CustomEnchant enchant = this.plugin.registry().get(id);
+      if (enchant != null && item != null) {
+         int current = this.level(item, enchant.id());
+         int capped = Math.min(level, enchant.maxLevel());
+         return capped <= current ? false : this.setLevel(item, enchant.id(), capped);
+      } else {
+         return false;
+      }
+   }
+
+   public void clear(ItemStack item) {
+      if (item != null && item.getType() != Material.AIR) {
+         ItemMeta meta = item.getItemMeta();
+         if (meta != null) {
+            PersistentDataContainer container = meta.getPersistentDataContainer();
+            container.remove(this.enchantKey);
+            String stored = (String)container.get(this.baseLoreKey, PersistentDataType.STRING);
+            container.remove(this.baseLoreKey);
+            if (stored != null) {
+               meta.setLore(this.decode(stored));
+            }
+
+            item.setItemMeta(meta);
+         }
       }
    }
 
@@ -169,10 +197,18 @@ public final class EnchantStore {
                lore.add("");
             }
 
+            boolean showDescription = this.plugin.flag("settings.lore-description", true);
+            String descriptionFormat = ChatColor.translateAlternateColorCodes(
+               '&', this.plugin.getConfig().getString("settings.lore-description-format", "&8  └ &7%description%")
+            );
+
             for (Entry<String, Integer> entry : data.entrySet()) {
                CustomEnchant enchant = this.plugin.registry().get(entry.getKey());
                String name = enchant != null ? enchant.display() : entry.getKey();
                lore.add(this.prefix() + "§b" + name + " " + Roman.of(entry.getValue()));
+               if (showDescription && enchant != null) {
+                  lore.add(descriptionFormat.replace("%description%", enchant.describe(entry.getValue())));
+               }
             }
 
             meta.setLore(lore);
@@ -184,7 +220,7 @@ public final class EnchantStore {
    private boolean isCustomLine(String line) {
       if (line != null && !line.isEmpty()) {
          String plain = ChatColor.stripColor(line);
-         return plain.startsWith(this.plainPrefix());
+         return plain.startsWith(this.plainPrefix()) || plain.trim().startsWith("└");
       } else {
          return false;
       }
@@ -227,7 +263,7 @@ public final class EnchantStore {
             }
 
             lore.add("");
-            lore.add("§8§o铁砧: 书放第二格，物品放第一格");
+            lore.add("§8§o铁砧: 书和物品放入两格即可");
             lore.add("§8§o或潜行右键，应用到主手物品");
             lore.add("§8§oMoreEnchantment v" + this.plugin.getDescription().getVersion());
             meta.setLore(lore);
