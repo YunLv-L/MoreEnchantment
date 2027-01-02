@@ -1,6 +1,7 @@
 package net.yunlv.moreenchantment;
 
 import net.yunlv.moreenchantment.command.MoreEnchantCommand;
+import net.yunlv.moreenchantment.conflict.ConflictRules;
 import net.yunlv.moreenchantment.enchant.EnchantRegistry;
 import net.yunlv.moreenchantment.item.EnchantStore;
 import net.yunlv.moreenchantment.listener.AcquisitionListener;
@@ -19,7 +20,9 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 public final class MoreEnchantment extends JavaPlugin {
+   private static MoreEnchantment instance;
    private EnchantRegistry registry;
+   private ConflictRules conflicts;
    private EnchantStore store;
    private Cooldown cooldowns;
    private HomingArrows homingArrows;
@@ -28,6 +31,7 @@ public final class MoreEnchantment extends JavaPlugin {
    private HasteTask hasteTask;
 
    public void onEnable() {
+      instance = this;
       this.saveDefaultConfig();
       net.yunlv.moreenchantment.telemetry.BStats.start(this);
       this.cooldowns = new Cooldown();
@@ -35,6 +39,7 @@ public final class MoreEnchantment extends JavaPlugin {
       this.registry = new EnchantRegistry(this);
       this.homingArrows = new HomingArrows(this);
       this.hasteTask = new HasteTask(this);
+      this.conflicts = new ConflictRules(this);
       this.fallTask = Bukkit.getScheduler().runTaskTimer(this, FallTracker::tick, 1L, 1L);
       Bukkit.getPluginManager().registerEvents(new CombatListener(this), this);
       Bukkit.getPluginManager().registerEvents(new ToolListener(this), this);
@@ -97,6 +102,19 @@ public final class MoreEnchantment extends JavaPlugin {
       }
 
       this.registry = new EnchantRegistry(this);
+      if (this.conflicts == null) {
+         this.conflicts = new ConflictRules(this);
+      } else {
+         this.conflicts.reload();
+      }
+   }
+
+   public static MoreEnchantment instance() {
+      return instance;
+   }
+
+   public ConflictRules conflicts() {
+      return this.conflicts;
    }
 
    public EnchantRegistry registry() {

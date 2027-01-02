@@ -2,6 +2,7 @@ package net.yunlv.moreenchantment.listener;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
@@ -16,6 +17,7 @@ import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public final class AcquisitionListener implements Listener {
    private final MoreEnchantment plugin;
@@ -25,20 +27,66 @@ public final class AcquisitionListener implements Listener {
    }
 
    @EventHandler(
+      priority = EventPriority.HIGHEST,
+      ignoreCancelled = true
+   )
+   public void filterVanillaEnchants(EnchantItemEvent event) {
+      if (this.plugin.conflicts().enabled()) {
+         Map<String, Integer> custom = this.plugin.store().read(event.getItem());
+         if (!custom.isEmpty()) {
+            try {
+               event.getEnchantsToAdd().keySet().removeIf(enchant -> {
+                  String key = enchant.getKey() == null ? null : enchant.getKey().getKey();
+
+                  for (String id : custom.keySet()) {
+                     if (this.plugin.conflicts().conflictsWithVanilla(id, key)) {
+                        return true;
+                     }
+                  }
+
+                  return false;
+               });
+            } catch (Throwable var4) {
+            }
+         }
+      }
+   }
+
+   @EventHandler(
       priority = EventPriority.MONITOR,
       ignoreCancelled = true
    )
    public void onEnchantItem(EnchantItemEvent event) {
       if (this.plugin.flag("sources.enchanting-table.enabled", true)) {
          ItemStack item = event.getItem();
-         List<CustomEnchant> pool = this.plugin.registry().forItem(item);
+         List<CustomEnchant> pool = new ArrayList<>(this.plugin.registry().forItem(item));
          if (!pool.isEmpty()) {
             double chance = this.plugin.num("sources.enchanting-table.chance", 0.25);
             if (!(ThreadLocalRandom.current().nextDouble() >= chance)) {
-               CustomEnchant enchant = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-               int maxLevel = Math.max(1, Math.min(this.plugin.integer("sources.enchanting-table.max-level", 1), enchant.maxLevel()));
-               int level = 1 + ThreadLocalRandom.current().nextInt(maxLevel);
-               this.plugin.store().apply(item, enchant.id(), level);
+               for (int attempt = 0; attempt < 4 && !pool.isEmpty(); attempt++) {
+                  CustomEnchant enchant = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+                  int maxLevel = Math.max(1, Math.min(this.plugin.integer("sources.enchanting-table.max-level", 1), enchant.maxLevel()));
+                  int level = 1 + ThreadLocalRandom.current().nextInt(maxLevel);
+                  ItemStack preview = item.clone();
+                  this.plugin.store().setLevel(preview, enchant.id(), level);
+
+                  try {
+                     ItemMeta meta = preview.getItemMeta();
+                     if (meta != null) {
+                        event.getEnchantsToAdd().forEach((en, lv) -> meta.addEnchant(en, lv, true));
+                        preview.setItemMeta(meta);
+                     }
+                  } catch (Throwable var12) {
+                  }
+
+                  List<String> problems = this.plugin.conflicts().check(event.getEnchanter(), preview, this.plugin.store().read(preview));
+                  if (problems.isEmpty()) {
+                     this.plugin.store().apply(item, enchant.id(), level);
+                     return;
+                  }
+
+                  pool.remove(enchant);
+               }
             }
          }
       }

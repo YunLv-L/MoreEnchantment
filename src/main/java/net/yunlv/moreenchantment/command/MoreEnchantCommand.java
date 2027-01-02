@@ -67,6 +67,16 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                   this.edit(sender, args, label, false);
                }
                break;
+            case "conflicts":
+            case "conflict":
+               if (this.has(sender, "moreenchant.command.list")) {
+                  sender.sendMessage("§8§m----------------§r §b附魔互斥规则 §8§m----------------");
+
+                  for (String line : this.plugin.conflicts().describe()) {
+                     sender.sendMessage(line);
+                  }
+               }
+               break;
             case "refresh":
                if (this.has(sender, "moreenchant.command.refresh")) {
                   this.refresh(sender, args);
@@ -238,19 +248,21 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                         player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
                      } else {
                         int current = this.plugin.store().level(item, enchant.id());
-                        if (!this.plugin.store().apply(item, enchant.id(), level)) {
-                           sender.sendMessage(
-                              current >= enchant.maxLevel()
-                                 ? this.plugin.message("max-level").replace("%enchant%", enchant.display())
-                                 : "§7" + enchant.display() + " 已经是 " + Roman.of(current) + " 级，没有变化。"
-                           );
-                        } else {
-                           player.sendMessage(
-                              this.plugin
-                                 .message("applied")
-                                 .replace("%enchant%", enchant.display())
-                                 .replace("%level%", Roman.of(Math.min(level, enchant.maxLevel())))
-                           );
+                        if (!this.rejectConflict(sender, player, item, enchant.id(), Math.max(level, current))) {
+                           if (!this.plugin.store().apply(item, enchant.id(), level)) {
+                              sender.sendMessage(
+                                 current >= enchant.maxLevel()
+                                    ? this.plugin.message("max-level").replace("%enchant%", enchant.display())
+                                    : "§7" + enchant.display() + " 已经是 " + Roman.of(current) + " 级，没有变化。"
+                              );
+                           } else {
+                              player.sendMessage(
+                                 this.plugin
+                                    .message("applied")
+                                    .replace("%enchant%", enchant.display())
+                                    .replace("%level%", Roman.of(Math.min(level, enchant.maxLevel())))
+                              );
+                           }
                         }
                      }
                   }
@@ -328,10 +340,10 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                Player target;
                if (playerName != null) {
                   boolean var10000;
-                  label98: {
+                  label106: {
                      if (sender instanceof Player self && self.getName().equalsIgnoreCase(playerName)) {
                         var10000 = true;
-                        break label98;
+                        break label106;
                      }
 
                      var10000 = false;
@@ -381,19 +393,23 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                         }
                      }
 
-                     if (!this.plugin.store().setLevel(item, enchant.id(), wanted)) {
-                        sender.sendMessage("§c升级失败。");
-                     } else {
-                        this.replyEdit(sender, target, enchant, current, wanted);
+                     if (!this.rejectConflict(sender, target, item, enchant.id(), wanted)) {
+                        if (!this.plugin.store().setLevel(item, enchant.id(), wanted)) {
+                           sender.sendMessage("§c升级失败。");
+                        } else {
+                           this.replyEdit(sender, target, enchant, current, wanted);
+                        }
                      }
                   } else if (amount > enchant.maxLevel()) {
                      sender.sendMessage("§c" + enchant.display() + " 的最高等级是 " + Roman.of(enchant.maxLevel()) + "，不能设置为 " + Roman.of(amount) + "。");
                   } else if (amount > permCap) {
                      sender.sendMessage("§c你的权限上限是 " + Roman.of(permCap) + "，不能设置到 " + Roman.of(amount) + "（需要 moreenchant.maxlevel." + amount + "）。");
-                  } else if (!this.plugin.store().setLevel(item, enchant.id(), amount)) {
-                     sender.sendMessage("§c设置失败。");
-                  } else {
-                     this.replyEdit(sender, target, enchant, current, amount);
+                  } else if (!this.rejectConflict(sender, target, item, enchant.id(), amount)) {
+                     if (!this.plugin.store().setLevel(item, enchant.id(), amount)) {
+                        sender.sendMessage("§c设置失败。");
+                     } else {
+                        this.replyEdit(sender, target, enchant, current, amount);
+                     }
                   }
                }
             }
@@ -418,6 +434,22 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
 
          ItemStack off = player.getInventory().getItemInOffHand();
          return off.getType() != Material.AIR && enchant.target().accepts(off) ? off : null;
+      }
+   }
+
+   private boolean rejectConflict(CommandSender sender, Player owner, ItemStack item, String id, int level) {
+      if (!this.plugin.conflicts().enabled()) {
+         return false;
+      } else {
+         ItemStack preview = item.clone();
+         this.plugin.store().setLevel(preview, id, level);
+         List<String> problems = this.plugin.conflicts().check(owner, preview, this.plugin.store().read(preview));
+         if (problems.isEmpty()) {
+            return false;
+         } else {
+            sender.sendMessage("§c" + problems.get(0));
+            return true;
+         }
       }
    }
 

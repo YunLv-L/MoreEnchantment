@@ -1,8 +1,11 @@
 package net.yunlv.moreenchantment.listener;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.Map.Entry;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
@@ -33,6 +36,7 @@ public final class ApplyListener implements Listener {
    private static final int ANVIL_RESULT_SLOT = 2;
    private static final int GRINDSTONE_RESULT_SLOT = 2;
    private final MoreEnchantment plugin;
+   private final Map<UUID, Long> noticeCooldown = new HashMap<>();
 
    public ApplyListener(MoreEnchantment plugin) {
       this.plugin = plugin;
@@ -51,29 +55,48 @@ public final class ApplyListener implements Listener {
          EnchantStore.BookRef bookSecond = this.plugin.store().readBook(second);
          if (bookFirst == null && bookSecond == null) {
             if (!this.plugin.store().read(first).isEmpty() || !this.plugin.store().read(second).isEmpty()) {
-               event.setResult(this.mergeItems(first, second, event.getResult()));
+               Player viewer = event.getView().getPlayer() instanceof Player p ? p : null;
+               ItemStack merged = this.mergeItems(viewer, first, second, event.getResult());
+               event.setResult(merged);
+               if (isEmpty(merged) && viewer != null) {
+                  this.notifyConflict(viewer, first, second);
+               }
             }
          } else {
-            event.setResult(this.computeResult(first, second, event.getResult()));
+            Player viewer = event.getView().getPlayer() instanceof Player p ? p : null;
+            ItemStack computed = this.computeResult(viewer, first, second, event.getResult());
+            event.setResult(computed);
+            if (isEmpty(computed) && viewer != null) {
+               this.notifyConflict(viewer, first, second);
+            }
          }
       }
    }
 
-   private ItemStack computeResult(ItemStack first, ItemStack second, ItemStack vanilla) {
+   private ItemStack computeResult(Player player, ItemStack first, ItemStack second, ItemStack vanilla) {
       EnchantStore.BookRef bookFirst = this.plugin.store().readBook(first);
       EnchantStore.BookRef bookSecond = this.plugin.store().readBook(second);
       if (bookFirst == null && bookSecond == null) {
-         return this.mergeItems(first, second, vanilla);
+         return this.mergeItems(player, first, second, vanilla);
       } else if (bookFirst != null && bookSecond != null) {
          return this.mergeBooks(bookFirst, bookSecond);
       } else if (bookFirst != null) {
-         return this.applyToItem(second, bookFirst);
+         return this.applyToItem(player, second, bookFirst);
       } else {
-         return bookSecond != null ? this.applyToItem(first, bookSecond) : null;
+         return bookSecond != null ? this.applyToItem(player, first, bookSecond) : null;
       }
    }
 
-   private ItemStack mergeItems(ItemStack first, ItemStack second, ItemStack vanilla) {
+   private ItemStack mergeItems(Player player, ItemStack first, ItemStack second, ItemStack vanilla) {
+      ItemStack result = this.rawMerge(first, second, vanilla);
+      if (result == null) {
+         return null;
+      } else {
+         return this.blocked(player, result) ? null : result;
+      }
+   }
+
+   private ItemStack rawMerge(ItemStack first, ItemStack second, ItemStack vanilla) {
       if (first.getType() != second.getType()) {
          return null;
       } else {
@@ -152,7 +175,7 @@ public final class ApplyListener implements Listener {
       }
    }
 
-   private ItemStack applyToItem(ItemStack item, EnchantStore.BookRef book) {
+   private ItemStack applyToItem(Player player, ItemStack item, EnchantStore.BookRef book) {
       CustomEnchant enchant = this.plugin.registry().get(book.id);
       if (enchant != null && enchant.enabled()) {
          if (!enchant.target().accepts(item)) {
@@ -167,12 +190,42 @@ public final class ApplyListener implements Listener {
                   return null;
                } else {
                   ItemStack result = item.clone();
-                  return !this.plugin.store().setLevel(result, enchant.id(), newLevel) ? null : result;
+                  if (!this.plugin.store().setLevel(result, enchant.id(), newLevel)) {
+                     return null;
+                  } else {
+                     return this.blocked(player, result) ? null : result;
+                  }
                }
             }
          }
       } else {
          return null;
+      }
+   }
+
+   private void notifyConflict(Player player, ItemStack first, ItemStack second) {
+      long now = System.currentTimeMillis();
+      Long last = this.noticeCooldown.get(player.getUniqueId());
+      if (last == null || now - last >= 1200L) {
+         String reason = this.conflictMessage(player, this.computeUnchecked(player, first, second));
+         if (reason != null) {
+            this.noticeCooldown.put(player.getUniqueId(), now);
+            player.sendActionBar("§c" + reason);
+         }
+      }
+   }
+
+   private boolean blocked(Player player, ItemStack candidate) {
+      List<String> problems = this.plugin.conflicts().check(player, candidate, this.plugin.store().read(candidate));
+      return !problems.isEmpty();
+   }
+
+   private String conflictMessage(Player player, ItemStack candidate) {
+      if (candidate == null) {
+         return null;
+      } else {
+         List<String> problems = this.plugin.conflicts().check(player, candidate, this.plugin.store().read(candidate));
+         return problems.isEmpty() ? null : problems.get(0);
       }
    }
 
@@ -205,11 +258,12 @@ public final class ApplyListener implements Listener {
                event.setCancelled(true);
                ItemStack result = inventory.getItem(2);
                if (isEmpty(result)) {
-                  result = this.computeResult(first, second, null);
+                  result = this.computeResult(player, first, second, null);
                }
 
                if (isEmpty(result)) {
-                  player.sendMessage(this.explainFailure(first, second));
+                  String conflict = this.conflictMessage(player, this.computeUnchecked(player, first, second));
+                  player.sendMessage(conflict != null ? "§c" + conflict : this.explainFailure(first, second));
                } else {
                   int cost = Math.max(0, this.plugin.integer("settings.anvil-level-cost", 0));
                   if (cost > 0 && player.getLevel() < cost) {
@@ -303,6 +357,28 @@ public final class ApplyListener implements Listener {
       }
    }
 
+   private ItemStack computeUnchecked(Player player, ItemStack first, ItemStack second) {
+      EnchantStore.BookRef a = this.plugin.store().readBook(first);
+      EnchantStore.BookRef b = this.plugin.store().readBook(second);
+      if (a == null && b == null) {
+         return this.rawMerge(first, second, null);
+      } else if (a != null && b != null) {
+         return this.mergeBooks(a, b);
+      } else {
+         EnchantStore.BookRef book = a != null ? a : b;
+         ItemStack item = a != null ? second : first;
+         CustomEnchant enchant = this.plugin.registry().get(book.id);
+         if (enchant != null && enchant.enabled() && enchant.target().accepts(item)) {
+            int current = this.plugin.store().level(item, enchant.id());
+            int newLevel = Math.min(enchant.maxLevel(), Math.max(book.level, current + 1));
+            ItemStack result = item.clone();
+            return !this.plugin.store().setLevel(result, enchant.id(), newLevel) ? null : result;
+         } else {
+            return null;
+         }
+      }
+   }
+
    private String explainFailure(ItemStack first, ItemStack second) {
       EnchantStore.BookRef a = this.plugin.store().readBook(first);
       EnchantStore.BookRef b = this.plugin.store().readBook(second);
@@ -354,18 +430,27 @@ public final class ApplyListener implements Listener {
                            int newLevel = Math.min(enchant.maxLevel(), Math.max(book.level, current + 1));
                            if (newLevel <= current) {
                               player.sendMessage(this.plugin.message("not-upgraded").replace("%enchant%", enchant.display()));
-                           } else if (!this.plugin.store().setLevel(target, enchant.id(), newLevel)) {
-                              player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
                            } else {
-                              player.getInventory().setItemInOffHand(target);
-                              if (this.plugin.flag("settings.consume-book-on-interact", true)) {
-                                 ItemStack newHand = hand.clone();
-                                 newHand.setAmount(newHand.getAmount() - 1);
-                                 player.getInventory().setItemInMainHand(newHand.getAmount() > 0 ? newHand : new ItemStack(Material.AIR));
-                              }
+                              ItemStack preview = target.clone();
+                              this.plugin.store().setLevel(preview, enchant.id(), newLevel);
+                              List<String> problems = this.plugin.conflicts().check(player, preview, this.plugin.store().read(preview));
+                              if (!problems.isEmpty()) {
+                                 player.sendMessage("§c" + problems.get(0));
+                              } else if (!this.plugin.store().setLevel(target, enchant.id(), newLevel)) {
+                                 player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
+                              } else {
+                                 player.getInventory().setItemInOffHand(target);
+                                 if (this.plugin.flag("settings.consume-book-on-interact", true)) {
+                                    ItemStack newHand = hand.clone();
+                                    newHand.setAmount(newHand.getAmount() - 1);
+                                    player.getInventory().setItemInMainHand(newHand.getAmount() > 0 ? newHand : new ItemStack(Material.AIR));
+                                 }
 
-                              player.sendMessage(this.plugin.message("applied").replace("%enchant%", enchant.display()).replace("%level%", Roman.of(newLevel)));
-                              player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8F, 1.2F);
+                                 player.sendMessage(
+                                    this.plugin.message("applied").replace("%enchant%", enchant.display()).replace("%level%", Roman.of(newLevel))
+                                 );
+                                 player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8F, 1.2F);
+                              }
                            }
                         }
                      }

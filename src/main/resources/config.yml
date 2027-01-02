@@ -220,6 +220,25 @@ messages:
   book-received: "&a已获得附魔书: &e%enchant% %level%"
   reloaded: "&a配置已重载。"
 
+
+# ================================================================
+#  附魔互斥
+#  默认规则写在代码里，这里不写也生效（use-defaults: true）。
+#  custom / vanilla 都是「追加」；remove 用来去掉默认里的某一条。
+#  改完执行 /mes reload；/mes conflicts 可查看当前生效的全部规则。
+# ================================================================
+conflicts:
+  enabled: true
+  use-defaults: true
+  # 格式 "a:b"，不分先后顺序，可写多行
+  remove: []
+  # 追加：自定义附魔之间的互斥
+  custom: {}
+  # 追加：自定义附魔与原版附魔的互斥（原版写 minecraft 键名）
+  vanilla: {}
+  # 追加：同类上限（scope: ITEM 单件 / SET 整套护甲）
+  groups: {}
+
 # ------------------------------------------------------------
 #  bStats 内置统计（源码内置 bStats 官方单文件 Metrics.java，只改了 package 行，不用装 bStats 插件）
 #  插件已在 bStats 注册（作者 YunLv_L，类型 Bukkit），service id 36408，默认开启
