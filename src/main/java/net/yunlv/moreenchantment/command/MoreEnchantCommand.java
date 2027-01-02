@@ -77,6 +77,16 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                   }
                }
                break;
+            case "unapply":
+               if (this.has(sender, "moreenchant.command.unapply")) {
+                  this.unapply(sender, args, label);
+               }
+               break;
+            case "downgrade":
+               if (this.has(sender, "moreenchant.command.downgrade")) {
+                  this.downgrade(sender, args, label);
+               }
+               break;
             case "refresh":
                if (this.has(sender, "moreenchant.command.refresh")) {
                   this.refresh(sender, args);
@@ -124,6 +134,14 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
 
       if (sender.hasPermission("moreenchant.command.upgrade")) {
          sender.sendMessage("§e/" + label + " upgrade <附魔> [级数] [玩家] §7把某个附魔连升 N 级");
+      }
+
+      if (sender.hasPermission("moreenchant.command.unapply")) {
+         sender.sendMessage("§e/" + label + " unapply <附魔> [玩家] §7整条移除某附魔（不需要等级）");
+      }
+
+      if (sender.hasPermission("moreenchant.command.downgrade")) {
+         sender.sendMessage("§e/" + label + " downgrade <附魔> <级数> [玩家] §7把某个附魔降 N 级（低于 I 级直接移除）");
       }
 
       if (sender.hasPermission("moreenchant.command.refresh")) {
@@ -419,6 +437,144 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
       }
    }
 
+   private void unapply(CommandSender sender, String[] args, String label) {
+      if (args.length < 4 && (args.length != 3 || !this.isInteger(args[2]))) {
+         if (args.length < 2) {
+            sender.sendMessage("§c用法: /" + label + " unapply <附魔> [玩家]");
+         } else {
+            CustomEnchant enchant = this.plugin.registry().get(args[1]);
+            if (enchant == null) {
+               sender.sendMessage(this.plugin.message("unknown-enchant").replace("%id%", args[1]));
+            } else {
+               Player target = this.resolveTarget(
+                  sender, args.length >= 3 ? args[2] : null, "moreenchant.command.unapply.others", label + " unapply " + enchant.id()
+               );
+               if (target != null) {
+                  ItemStack item = this.findItemWith(target, enchant.id());
+                  if (item == null) {
+                     sender.sendMessage(
+                        "§c" + (target.equals(sender) ? "你身上" : target.getName() + " 身上") + "没有带「" + enchant.display() + "」的物品（检查主手 / 护甲 / 副手）。"
+                     );
+                  } else if (!this.plugin.store().setLevel(item, enchant.id(), 0)) {
+                     sender.sendMessage("§c移除失败。");
+                  } else {
+                     String text = "§a已从 " + item.getType().name().toLowerCase(Locale.ROOT).replace('_', ' ') + " 移除 " + enchant.display();
+                     sender.sendMessage(text);
+                     if (!target.equals(sender)) {
+                        target.sendMessage(text);
+                     }
+                  }
+               }
+            }
+         }
+      } else {
+         sender.sendMessage("§cunapply 不接受等级参数。降级用 §e/" + label + " downgrade <附魔> <级数>");
+      }
+   }
+
+   private void downgrade(CommandSender sender, String[] args, String label) {
+      if (args.length >= 3 && this.isInteger(args[2])) {
+         CustomEnchant enchant = this.plugin.registry().get(args[1]);
+         if (enchant == null) {
+            sender.sendMessage(this.plugin.message("unknown-enchant").replace("%id%", args[1]));
+         } else {
+            int amount = Integer.parseInt(args[2]);
+            if (amount <= 0) {
+               sender.sendMessage("§c级数必须是 1 以上的整数。");
+            } else {
+               Player target = this.resolveTarget(
+                  sender, args.length >= 4 ? args[3] : null, "moreenchant.command.downgrade.others", label + " downgrade " + enchant.id() + " " + amount
+               );
+               if (target != null) {
+                  ItemStack item = this.findItemWith(target, enchant.id());
+                  if (item == null) {
+                     sender.sendMessage(
+                        "§c" + (target.equals(sender) ? "你身上" : target.getName() + " 身上") + "没有带「" + enchant.display() + "」的物品（检查主手 / 护甲 / 副手）。"
+                     );
+                  } else {
+                     int current = this.plugin.store().level(item, enchant.id());
+                     int next = current - amount;
+                     if (next <= 0) {
+                        if (!this.plugin.store().setLevel(item, enchant.id(), 0)) {
+                           sender.sendMessage("§c降级失败。");
+                        } else {
+                           String text = "§a"
+                              + (target.equals(sender) ? "" : target.getName() + " 的 ")
+                              + enchant.display()
+                              + " §7"
+                              + Roman.of(current)
+                              + " §a→ §7已移除（降到 I 级以下）";
+                           sender.sendMessage(text);
+                           if (!target.equals(sender)) {
+                              target.sendMessage(text);
+                           }
+                        }
+                     } else if (!this.plugin.store().setLevel(item, enchant.id(), next)) {
+                        sender.sendMessage("§c降级失败。");
+                     } else {
+                        this.replyEdit(sender, target, enchant, current, next);
+                     }
+                  }
+               }
+            }
+         }
+      } else {
+         sender.sendMessage("§c用法: /" + label + " downgrade <附魔> <级数> [玩家] §7（必须写级数）");
+      }
+   }
+
+   private Player resolveTarget(CommandSender sender, String playerName, String othersPermission, String consoleUsage) {
+      if (playerName == null) {
+         if (sender instanceof Player) {
+            return (Player)sender;
+         } else {
+            sender.sendMessage("§c控制台必须指定玩家: /mes " + consoleUsage + " <玩家>");
+            return null;
+         }
+      } else {
+         boolean var10000;
+         label29: {
+            if (sender instanceof Player self && self.getName().equalsIgnoreCase(playerName)) {
+               var10000 = true;
+               break label29;
+            }
+
+            var10000 = false;
+         }
+
+         boolean isSelf = var10000;
+         if (!isSelf && !this.has(sender, othersPermission)) {
+            return null;
+         } else {
+            Player target = Bukkit.getPlayerExact(playerName);
+            if (target == null) {
+               sender.sendMessage("§c玩家不在线: " + playerName);
+               return null;
+            } else {
+               return target;
+            }
+         }
+      }
+   }
+
+   private ItemStack findItemWith(Player player, String id) {
+      ItemStack main = player.getInventory().getItemInMainHand();
+      if (this.plugin.store().level(main, id) > 0) {
+         return main;
+      } else {
+         PlayerInventory inv = player.getInventory();
+
+         for (ItemStack armor : new ItemStack[]{inv.getHelmet(), inv.getChestplate(), inv.getLeggings(), inv.getBoots()}) {
+            if (armor != null && this.plugin.store().level(armor, id) > 0) {
+               return armor;
+            }
+         }
+
+         ItemStack off = player.getInventory().getItemInOffHand();
+         return this.plugin.store().level(off, id) > 0 ? off : null;
+      }
+   }
+
    private ItemStack findApplyItem(Player player, CustomEnchant enchant) {
       ItemStack main = player.getInventory().getItemInMainHand();
       if (main.getType() != Material.AIR && enchant.target().accepts(main)) {
@@ -528,6 +684,14 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
             out.add("upgrade");
          }
 
+         if (sender.hasPermission("moreenchant.command.unapply")) {
+            out.add("unapply");
+         }
+
+         if (sender.hasPermission("moreenchant.command.downgrade")) {
+            out.add("downgrade");
+         }
+
          if (sender.hasPermission("moreenchant.command.refresh")) {
             out.add("refresh");
          }
@@ -555,7 +719,17 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
          for (Player player : Bukkit.getOnlinePlayers()) {
             out.add(player.getName());
          }
-      } else if (args.length == 3 && (args[0].equalsIgnoreCase("apply") || args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("upgrade"))) {
+      } else if (args.length == 3 && args[0].equalsIgnoreCase("unapply")) {
+         for (Player player : Bukkit.getOnlinePlayers()) {
+            out.add(player.getName());
+         }
+      } else if (args.length == 3
+         && (
+            args[0].equalsIgnoreCase("apply")
+               || args[0].equalsIgnoreCase("set")
+               || args[0].equalsIgnoreCase("upgrade")
+               || args[0].equalsIgnoreCase("downgrade")
+         )) {
          for (int i = 1; i <= 5; i++) {
             out.add(String.valueOf(i));
          }
@@ -565,7 +739,10 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                out.add(player.getName());
             }
          }
-      } else if (args.length == 4 && (args[0].equalsIgnoreCase("book") || args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("upgrade"))) {
+      } else if (args.length == 4
+         && (
+            args[0].equalsIgnoreCase("book") || args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("upgrade") || args[0].equalsIgnoreCase("downgrade")
+         )) {
          for (Player player : Bukkit.getOnlinePlayers()) {
             out.add(player.getName());
          }

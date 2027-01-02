@@ -1,5 +1,5 @@
 name: MoreEnchantment
-version: '1.8.0'
+version: '1.8.1'
 main: net.yunlv.moreenchantment.MoreEnchantment
 api-version: '1.21'
 author: YunLv_L
@@ -9,7 +9,7 @@ website: https://github.com/
 commands:
   moreenchant:
     description: 管理自定义附魔
-    usage: /moreenchant <list|book|apply|set|upgrade|refresh|reload>
+    usage: /moreenchant <list|book|apply|set|upgrade|unapply|downgrade|refresh|reload>
     aliases: [mes, moench]
 
 # ------------------------------------------------------------
@@ -49,6 +49,18 @@ permissions:
     default: op
   moreenchant.command.upgrade.others:
     description: upgrade 子命令 - 升级其他玩家主手物品
+    default: op
+  moreenchant.command.unapply:
+    description: unapply 子命令 - 把物品上某个附魔整条移除（不接受等级参数）
+    default: op
+  moreenchant.command.unapply.others:
+    description: unapply 子命令 - 移除其他玩家身上的附魔
+    default: op
+  moreenchant.command.downgrade:
+    description: downgrade 子命令 - 把物品上某个附魔降低 N 级（必须写级数）
+    default: op
+  moreenchant.command.downgrade.others:
+    description: downgrade 子命令 - 降低其他玩家身上的附魔等级
     default: op
   moreenchant.command.refresh.others:
     description: 刷新指定其他玩家的物品说明
@@ -91,6 +103,10 @@ permissions:
       moreenchant.command.set.others: true
       moreenchant.command.upgrade: true
       moreenchant.command.upgrade.others: true
+      moreenchant.command.unapply: true
+      moreenchant.command.unapply.others: true
+      moreenchant.command.downgrade: true
+      moreenchant.command.downgrade.others: true
       moreenchant.command.refresh.others: true
       moreenchant.command.refresh.all: true
       moreenchant.command.reload: true
