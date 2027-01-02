@@ -1,0 +1,19 @@
+name: MoreEnchantment
+version: '1.0.0'
+main: net.yunlv.moreenchantment.MoreEnchantment
+api-version: '1.20'
+author: YunLv_L
+description: 自定义附魔框架（战斗 + 工具全能包）
+website: https://github.com/
+
+commands:
+  moreenchant:
+    description: 管理自定义附魔
+    usage: /moreenchant <book|apply|list|reload>
+    aliases: [me, moench]
+    permission: moreenchant.admin
+
+permissions:
+  moreenchant.admin:
+    description: 允许使用 /moreenchant 管理命令
+    default: op

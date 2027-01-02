@@ -1,0 +1,95 @@
+package net.yunlv.moreenchantment;
+
+import net.yunlv.moreenchantment.command.MoreEnchantCommand;
+import net.yunlv.moreenchantment.enchant.EnchantRegistry;
+import net.yunlv.moreenchantment.item.EnchantStore;
+import net.yunlv.moreenchantment.listener.AcquisitionListener;
+import net.yunlv.moreenchantment.listener.ApplyListener;
+import net.yunlv.moreenchantment.listener.CombatListener;
+import net.yunlv.moreenchantment.listener.ToolListener;
+import net.yunlv.moreenchantment.util.Cooldown;
+import net.yunlv.moreenchantment.util.HomingArrows;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class MoreEnchantment extends JavaPlugin {
+   private EnchantRegistry registry;
+   private EnchantStore store;
+   private Cooldown cooldowns;
+   private HomingArrows homingArrows;
+
+   public void onEnable() {
+      this.saveDefaultConfig();
+      net.yunlv.moreenchantment.telemetry.BStats.start(this);
+      this.cooldowns = new Cooldown();
+      this.store = new EnchantStore(this);
+      this.registry = new EnchantRegistry(this);
+      this.homingArrows = new HomingArrows(this);
+      Bukkit.getPluginManager().registerEvents(new CombatListener(this), this);
+      Bukkit.getPluginManager().registerEvents(new ToolListener(this), this);
+      Bukkit.getPluginManager().registerEvents(new ApplyListener(this), this);
+      Bukkit.getPluginManager().registerEvents(new AcquisitionListener(this), this);
+      MoreEnchantCommand command = new MoreEnchantCommand(this);
+      PluginCommand pluginCommand = this.getCommand("moreenchant");
+      if (pluginCommand != null) {
+         pluginCommand.setExecutor(command);
+         pluginCommand.setTabCompleter(command);
+      }
+
+      this.homingArrows.start();
+      this.getLogger().info("已加载 " + this.registry.all().size() + " 个自定义附魔。");
+   }
+
+   public void onDisable() {
+      if (this.homingArrows != null) {
+         this.homingArrows.stop();
+      }
+   }
+
+   public void reloadEverything() {
+      this.reloadConfig();
+      this.cooldowns.clear();
+      if (this.homingArrows != null) {
+         this.homingArrows.stop();
+         this.homingArrows.start();
+      }
+
+      this.registry = new EnchantRegistry(this);
+   }
+
+   public EnchantRegistry registry() {
+      return this.registry;
+   }
+
+   public EnchantStore store() {
+      return this.store;
+   }
+
+   public Cooldown cooldowns() {
+      return this.cooldowns;
+   }
+
+   public HomingArrows homingArrows() {
+      return this.homingArrows;
+   }
+
+   public double num(String path, double def) {
+      return this.getConfig().getDouble(path, def);
+   }
+
+   public int integer(String path, int def) {
+      return this.getConfig().getInt(path, def);
+   }
+
+   public boolean flag(String path, boolean def) {
+      return this.getConfig().getBoolean(path, def);
+   }
+
+   public String message(String key) {
+      String prefix = this.getConfig().getString("messages.prefix", "&8[&bMoreEnchantment&8] &r");
+      String text = this.getConfig().getString("messages." + key, "&cMissing message: " + key);
+      return ChatColor.translateAlternateColorCodes('&', prefix + text);
+   }
+}
