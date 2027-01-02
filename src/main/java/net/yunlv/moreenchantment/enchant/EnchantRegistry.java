@@ -8,17 +8,23 @@ import java.util.Locale;
 import java.util.Map;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.impl.AutoSmelt;
+import net.yunlv.moreenchantment.enchant.impl.Bastion;
+import net.yunlv.moreenchantment.enchant.impl.Bleed;
 import net.yunlv.moreenchantment.enchant.impl.ChainMine;
 import net.yunlv.moreenchantment.enchant.impl.Critical;
 import net.yunlv.moreenchantment.enchant.impl.Dodge;
+import net.yunlv.moreenchantment.enchant.impl.Execute;
 import net.yunlv.moreenchantment.enchant.impl.ExpBoost;
 import net.yunlv.moreenchantment.enchant.impl.ExplosiveArrow;
 import net.yunlv.moreenchantment.enchant.impl.FortunePlus;
+import net.yunlv.moreenchantment.enchant.impl.Frost;
 import net.yunlv.moreenchantment.enchant.impl.GuardianAngel;
+import net.yunlv.moreenchantment.enchant.impl.Haste;
 import net.yunlv.moreenchantment.enchant.impl.Homing;
 import net.yunlv.moreenchantment.enchant.impl.Lifesteal;
 import net.yunlv.moreenchantment.enchant.impl.PoisonBlade;
 import net.yunlv.moreenchantment.enchant.impl.Reflect;
+import net.yunlv.moreenchantment.enchant.impl.Snipe;
 import net.yunlv.moreenchantment.enchant.impl.Telepathy;
 import net.yunlv.moreenchantment.enchant.impl.Thunder;
 import org.bukkit.inventory.ItemStack;
@@ -33,16 +39,22 @@ public final class EnchantRegistry {
       this.register(new Critical(plugin));
       this.register(new Thunder(plugin));
       this.register(new PoisonBlade(plugin));
+      this.register(new Frost(plugin));
+      this.register(new Bleed(plugin));
+      this.register(new Execute(plugin));
       this.register(new Dodge(plugin));
       this.register(new Reflect(plugin));
       this.register(new GuardianAngel(plugin));
+      this.register(new Bastion(plugin));
       this.register(new ExplosiveArrow(plugin));
       this.register(new Homing(plugin));
+      this.register(new Snipe(plugin));
       this.register(new ChainMine(plugin));
       this.register(new AutoSmelt(plugin));
       this.register(new Telepathy(plugin));
       this.register(new ExpBoost(plugin));
       this.register(new FortunePlus(plugin));
+      this.register(new Haste(plugin));
    }
 
    private void register(CustomEnchant enchant) {

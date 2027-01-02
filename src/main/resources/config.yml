@@ -70,6 +70,45 @@ enchantments:
     enabled: true
     chance-per-level: 0.12
     duration-ticks: 80
+  # 武器：命中时概率使目标减速并冻结（冰霜粒子 + 冻结贴图）
+  frost:
+    enabled: true
+    # 每级命中概率
+    chance-per-level: 0.12
+    # 减速持续 tick（60 = 3 秒），实际 = base + extra * 等级
+    base-ticks: 60
+    extra-ticks-per-level: 10
+    # 最高缓慢等级（0 = 缓慢 I，1 = II，2 = III）
+    max-amplifier: 2
+  # 武器：命中后目标持续掉血（真实伤害，不吃护甲）
+  bleed:
+    enabled: true
+    chance-per-level: 0.08
+    # 每跳伤害 = 数值 × 等级，每 0.5 秒一跳（interval-ticks = 10）
+    damage-per-level: 0.3
+    ticks: 6
+    interval-ticks: 10
+  # 武器：目标血量低于阈值时额外伤害
+  execute:
+    enabled: true
+    # 阈值 = 数值 × 等级（V = 30% 血量以下触发）
+    threshold-per-level: 0.06
+    bonus-per-level: 0.10
+  # 护甲：按百分比减伤
+  bastion:
+    enabled: true
+    percent-per-level: 0.03
+    max-percent: 0.35
+  # 弓：远距离命中额外伤害
+  snipe:
+    enabled: true
+    min-distance: 8
+    bonus-per-level: 0.08
+  # 工具：手持时持续获得 haste（挖掘加速）
+  haste:
+    enabled: true
+    max-amplifier: 2
+    duration-ticks: 60
   # 护甲：概率完全免疫本次伤害
   dodge:
     enabled: true

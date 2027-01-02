@@ -9,6 +9,7 @@ import net.yunlv.moreenchantment.listener.CombatListener;
 import net.yunlv.moreenchantment.listener.LoreRefreshListener;
 import net.yunlv.moreenchantment.listener.ToolListener;
 import net.yunlv.moreenchantment.util.Cooldown;
+import net.yunlv.moreenchantment.util.HasteTask;
 import net.yunlv.moreenchantment.util.HomingArrows;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -20,6 +21,7 @@ public final class MoreEnchantment extends JavaPlugin {
    private EnchantStore store;
    private Cooldown cooldowns;
    private HomingArrows homingArrows;
+   private HasteTask hasteTask;
 
    public void onEnable() {
       this.saveDefaultConfig();
@@ -28,6 +30,7 @@ public final class MoreEnchantment extends JavaPlugin {
       this.store = new EnchantStore(this);
       this.registry = new EnchantRegistry(this);
       this.homingArrows = new HomingArrows(this);
+      this.hasteTask = new HasteTask(this);
       Bukkit.getPluginManager().registerEvents(new CombatListener(this), this);
       Bukkit.getPluginManager().registerEvents(new ToolListener(this), this);
       Bukkit.getPluginManager().registerEvents(new ApplyListener(this), this);
@@ -41,12 +44,17 @@ public final class MoreEnchantment extends JavaPlugin {
       }
 
       this.homingArrows.start();
+      this.hasteTask.start();
       this.getLogger().info("已加载 " + this.registry.all().size() + " 个自定义附魔。");
    }
 
    public void onDisable() {
       if (this.homingArrows != null) {
          this.homingArrows.stop();
+      }
+
+      if (this.hasteTask != null) {
+         this.hasteTask.stop();
       }
    }
 
@@ -56,6 +64,11 @@ public final class MoreEnchantment extends JavaPlugin {
       if (this.homingArrows != null) {
          this.homingArrows.stop();
          this.homingArrows.start();
+      }
+
+      if (this.hasteTask != null) {
+         this.hasteTask.stop();
+         this.hasteTask.start();
       }
 
       this.registry = new EnchantRegistry(this);

@@ -16,6 +16,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
    private final MoreEnchantment plugin;
@@ -223,9 +224,9 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
             if (enchant == null) {
                sender.sendMessage(this.plugin.message("unknown-enchant").replace("%id%", args[1]));
             } else {
-               ItemStack item = player.getInventory().getItemInMainHand();
-               if (item.getType() == Material.AIR) {
-                  player.sendMessage("§c请手持要附魔的物品。");
+               ItemStack item = this.findApplyItem(player, enchant);
+               if (item == null) {
+                  player.sendMessage("§c请手持要附魔的物品（护甲类附魔可直接穿在身上）。");
                } else {
                   int level = 1;
                   if (args.length >= 3 && this.isInteger(args[2])) {
@@ -327,10 +328,10 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                Player target;
                if (playerName != null) {
                   boolean var10000;
-                  label102: {
+                  label98: {
                      if (sender instanceof Player self && self.getName().equalsIgnoreCase(playerName)) {
                         var10000 = true;
-                        break label102;
+                        break label98;
                      }
 
                      var10000 = false;
@@ -355,11 +356,9 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                   target = player;
                }
 
-               ItemStack item = target.getInventory().getItemInMainHand();
-               if (item.getType() == Material.AIR) {
-                  sender.sendMessage("§c" + (target.equals(sender) ? "请手持要修改的物品。" : target.getName() + " 主手没有物品。"));
-               } else if (!enchant.target().accepts(item)) {
-                  sender.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
+               ItemStack item = this.findApplyItem(target, enchant);
+               if (item == null) {
+                  sender.sendMessage("§c" + (target.equals(sender) ? "" : target.getName() + " ") + "没有可附魔的物品（请手持，护甲类附魔可直接穿在身上）。");
                } else {
                   int permCap = this.maxLevelFor(sender);
                   int hardCap = Math.min(enchant.maxLevel(), permCap);
@@ -401,6 +400,24 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
          }
       } else {
          sender.sendMessage(usage);
+      }
+   }
+
+   private ItemStack findApplyItem(Player player, CustomEnchant enchant) {
+      ItemStack main = player.getInventory().getItemInMainHand();
+      if (main.getType() != Material.AIR && enchant.target().accepts(main)) {
+         return main;
+      } else {
+         PlayerInventory inv = player.getInventory();
+
+         for (ItemStack armor : new ItemStack[]{inv.getHelmet(), inv.getChestplate(), inv.getLeggings(), inv.getBoots()}) {
+            if (armor != null && armor.getType() != Material.AIR && enchant.target().accepts(armor)) {
+               return armor;
+            }
+         }
+
+         ItemStack off = player.getInventory().getItemInOffHand();
+         return off.getType() != Material.AIR && enchant.target().accepts(off) ? off : null;
       }
    }
 

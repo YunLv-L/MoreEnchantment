@@ -2,6 +2,7 @@ package net.yunlv.moreenchantment.util;
 
 import org.bukkit.Particle;
 import org.bukkit.attribute.Attribute;
+import org.bukkit.potion.PotionEffectType;
 
 public final class Compat {
    private static Attribute maxHealth;
@@ -14,6 +15,20 @@ public final class Compat {
          try {
             return Particle.valueOf(name);
          } catch (IllegalArgumentException var6) {
+         }
+      }
+
+      return null;
+   }
+
+   public static PotionEffectType potion(String... candidates) {
+      for (String name : candidates) {
+         try {
+            Object value = PotionEffectType.class.getField(name).get(null);
+            if (value instanceof PotionEffectType) {
+               return (PotionEffectType)value;
+            }
+         } catch (ReflectiveOperationException var7) {
          }
       }
 
