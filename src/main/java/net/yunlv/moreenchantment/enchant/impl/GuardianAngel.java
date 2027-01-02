@@ -1,11 +1,9 @@
 package net.yunlv.moreenchantment.enchant.impl;
 
-import net.yunlv.moreenchantment.util.Compat;
-
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
 import net.yunlv.moreenchantment.enchant.EnchantTarget;
-import org.bukkit.Particle;
+import net.yunlv.moreenchantment.util.Compat;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;

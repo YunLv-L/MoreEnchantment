@@ -1,11 +1,9 @@
 package net.yunlv.moreenchantment.enchant.impl;
 
-import net.yunlv.moreenchantment.util.Compat;
-
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
 import net.yunlv.moreenchantment.enchant.EnchantTarget;
-import org.bukkit.Particle;
+import net.yunlv.moreenchantment.util.Compat;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -41,7 +39,7 @@ public final class Reflect extends CustomEnchant {
                this.reflecting = false;
             }
 
-            victim.getWorld().spawnParticle(Compat.particle("CRIT", "CRIT_MAGIC"), victim.getLocation().add(0.0, 1.0, 0.0), 10, 0.3, 0.3, 0.3, 0.1);
+            victim.getWorld().spawnParticle(Compat.particle("ENCHANTED_HIT", "CRIT_MAGIC"), victim.getLocation().add(0.0, 1.0, 0.0), 10, 0.3, 0.3, 0.3, 0.1);
             return;
          }
       }

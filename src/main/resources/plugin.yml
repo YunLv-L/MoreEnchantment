@@ -1,7 +1,7 @@
 name: MoreEnchantment
-version: '1.4.0'
+version: '1.4.1'
 main: net.yunlv.moreenchantment.MoreEnchantment
-api-version: '1.20'
+api-version: '1.21'
 author: YunLv_L
 description: 自定义附魔框架（战斗 + 工具全能包）
 website: https://github.com/
@@ -9,8 +9,8 @@ website: https://github.com/
 commands:
   moreenchant:
     description: 管理自定义附魔
-    usage: /moreenchant <list|book|apply|refresh|reload>
-    aliases: [me, moench]
+    usage: /moreenchant <list|book|apply|set|upgrade|refresh|reload>
+    aliases: [mes, moench]
 
 # ------------------------------------------------------------
 #  权限节点（LuckPerms 可直接 /lp user <玩家> permission set <节点> true）
