@@ -1,5 +1,5 @@
 name: MoreEnchantment
-version: '1.3.0'
+version: '1.4.0'
 main: net.yunlv.moreenchantment.MoreEnchantment
 api-version: '1.20'
 author: YunLv_L
@@ -9,11 +9,93 @@ website: https://github.com/
 commands:
   moreenchant:
     description: 管理自定义附魔
-    usage: /moreenchant <book|apply|list|reload>
+    usage: /moreenchant <list|book|apply|refresh|reload>
     aliases: [me, moench]
-    permission: moreenchant.admin
 
+# ------------------------------------------------------------
+#  权限节点（LuckPerms 可直接 /lp user <玩家> permission set <节点> true）
+#  list 全局开放；其余默认仅 OP，可按需单独授予
+# ------------------------------------------------------------
 permissions:
-  moreenchant.admin:
-    description: 允许使用 /moreenchant 管理命令
+  # ---------- 玩家层（默认开放） ----------
+  moreenchant.command.list:
+    description: 查看附魔列表、适用部位与当前数值（全局开放，普通玩家可直接用）
+    default: true
+  moreenchant.command.refresh:
+    description: 刷新自己背包/护甲/副手/末影箱里物品的附魔说明
+    default: true
+  moreenchant.maxlevel.1:
+    description: 允许 book / apply / set / upgrade 使用到 I 级
+    default: false
+
+  # ---------- 管理指令（默认仅 OP，可按节点单独授权给信任玩家/管理员分组） ----------
+  moreenchant.command.book:
+    description: 给自己发附魔书
     default: op
+  moreenchant.command.book.others:
+    description: 给指定玩家发附魔书（覆盖目标玩家参数）
+    default: op
+  moreenchant.command.apply:
+    description: 把附魔直接写到主手物品（不改动已有等级以外的附魔）
+    default: op
+  moreenchant.command.set:
+    description: set 子命令 - 把物品上某个附魔改成指定等级（可升可降）
+    default: op
+  moreenchant.command.set.others:
+    description: set 子命令 - 修改其他玩家主手物品
+    default: op
+  moreenchant.command.upgrade:
+    description: upgrade 子命令 - 把物品上某个附魔连升 N 级
+    default: op
+  moreenchant.command.upgrade.others:
+    description: upgrade 子命令 - 升级其他玩家主手物品
+    default: op
+  moreenchant.command.refresh.others:
+    description: 刷新指定其他玩家的物品说明
+    default: op
+  moreenchant.command.refresh.all:
+    description: refresh all - 刷新全服在线玩家的物品说明
+    default: op
+  moreenchant.command.reload:
+    description: 重载 config.yml（数值热生效）
+    default: op
+
+  # ---------- 等级分级（关键） ----------
+  # 决定 book / apply / set / upgrade 能操作到的最高等级，取拥有的最大 n。
+  # 例：给 VIP 组授予 moreenchant.maxlevel.3 + moreenchant.command.apply 后，
+  #     该组只能把附魔做到 III 级，给 IV 级会直接被拒。
+  moreenchant.maxlevel.2:
+    description: 允许操作到 II 级
+    default: false
+  moreenchant.maxlevel.3:
+    description: 允许操作到 III 级
+    default: false
+  moreenchant.maxlevel.4:
+    description: 允许操作到 IV 级
+    default: false
+  moreenchant.maxlevel.5:
+    description: 允许操作到 V 级（与 moreenchant.admin 等价）
+    default: false
+
+  # ---------- 汇总节点 ----------
+  moreenchant.admin:
+    description: 全部指令 + V 级上限（推荐直接给管理组）
+    default: op
+    children:
+      moreenchant.command.list: true
+      moreenchant.command.refresh: true
+      moreenchant.command.book: true
+      moreenchant.command.book.others: true
+      moreenchant.command.apply: true
+      moreenchant.command.set: true
+      moreenchant.command.set.others: true
+      moreenchant.command.upgrade: true
+      moreenchant.command.upgrade.others: true
+      moreenchant.command.refresh.others: true
+      moreenchant.command.refresh.all: true
+      moreenchant.command.reload: true
+      moreenchant.maxlevel.1: true
+      moreenchant.maxlevel.2: true
+      moreenchant.maxlevel.3: true
+      moreenchant.maxlevel.4: true
+      moreenchant.maxlevel.5: true

@@ -25,30 +25,51 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
    }
 
    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-      if (!sender.hasPermission("moreenchant.admin")) {
-         sender.sendMessage(this.plugin.message("no-permission"));
-         return true;
-      } else if (args.length == 0) {
+      if (args.length == 0) {
          this.help(sender, label);
          return true;
       } else {
          String var5 = args[0].toLowerCase(Locale.ROOT);
          switch (var5) {
             case "list":
+               if (!this.has(sender, "moreenchant.command.list")) {
+                  return true;
+               }
+
                this.list(sender);
                break;
             case "reload":
+               if (!this.has(sender, "moreenchant.command.reload")) {
+                  return true;
+               }
+
                this.plugin.reloadEverything();
                sender.sendMessage(this.plugin.message("reloaded"));
                break;
             case "book":
-               this.book(sender, args, label);
+               if (this.has(sender, "moreenchant.command.book")) {
+                  this.book(sender, args, label);
+               }
                break;
             case "apply":
-               this.apply(sender, args, label);
+               if (this.has(sender, "moreenchant.command.apply")) {
+                  this.apply(sender, args, label);
+               }
+               break;
+            case "set":
+               if (this.has(sender, "moreenchant.command.set")) {
+                  this.edit(sender, args, label, true);
+               }
+               break;
+            case "upgrade":
+               if (this.has(sender, "moreenchant.command.upgrade")) {
+                  this.edit(sender, args, label, false);
+               }
                break;
             case "refresh":
-               this.refresh(sender, args);
+               if (this.has(sender, "moreenchant.command.refresh")) {
+                  this.refresh(sender, args);
+               }
                break;
             default:
                this.help(sender, label);
@@ -58,14 +79,50 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
       }
    }
 
+   private boolean has(CommandSender sender, String node) {
+      if (sender.hasPermission(node)) {
+         return true;
+      } else {
+         sender.sendMessage(this.plugin.message("no-permission"));
+         return false;
+      }
+   }
+
    private void help(CommandSender sender, String label) {
       sender.sendMessage("§8§m                                       ");
       sender.sendMessage("§bMoreEnchantment §7自定义附魔");
-      sender.sendMessage("§e/" + label + " list §7列出所有附魔");
-      sender.sendMessage("§e/" + label + " book <附魔> [等级] [玩家] §7获得附魔书");
-      sender.sendMessage("§e/" + label + " apply <附魔> [等级] §7应用到主手物品");
-      sender.sendMessage("§e/" + label + " refresh [玩家|all] §7重刷已有物品的附魔说明");
-      sender.sendMessage("§e/" + label + " reload §7重载配置");
+      if (sender.hasPermission("moreenchant.command.list")) {
+         sender.sendMessage("§e/" + label + " list §7列出所有附魔");
+      }
+
+      if (sender.hasPermission("moreenchant.command.book")) {
+         sender.sendMessage("§e/" + label + " book <附魔> [等级] [玩家] §7获得附魔书");
+      }
+
+      if (sender.hasPermission("moreenchant.command.apply")) {
+         sender.sendMessage("§e/" + label + " apply <附魔> [等级] §7应用到主手物品");
+      }
+
+      if (sender.hasPermission("moreenchant.command.apply")) {
+         sender.sendMessage("§7  你的可用等级上限: §e" + Roman.of(this.maxLevelFor(sender)) + " §8(moreenchant.maxlevel.<n>)");
+      }
+
+      if (sender.hasPermission("moreenchant.command.set")) {
+         sender.sendMessage("§e/" + label + " set <附魔> <等级> [玩家] §7把某个附魔改成指定等级");
+      }
+
+      if (sender.hasPermission("moreenchant.command.upgrade")) {
+         sender.sendMessage("§e/" + label + " upgrade <附魔> [级数] [玩家] §7把某个附魔连升 N 级");
+      }
+
+      if (sender.hasPermission("moreenchant.command.refresh")) {
+         sender.sendMessage("§e/" + label + " refresh [玩家|all] §7重刷已有物品的附魔说明");
+      }
+
+      if (sender.hasPermission("moreenchant.command.reload")) {
+         sender.sendMessage("§e/" + label + " reload §7重载配置");
+      }
+
       sender.sendMessage("§7应用方式: 铁砧(书+物品) / 潜行右键(副手书+主手物品)");
       sender.sendMessage("§8§m                                       ");
    }
@@ -112,38 +169,45 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                }
             }
 
-            Player target;
-            if (playerName != null) {
-               target = Bukkit.getPlayerExact(playerName);
-               if (target == null) {
-                  sender.sendMessage("§c玩家不在线: " + playerName);
-                  return;
-               }
-            } else {
-               if (!(sender instanceof Player player)) {
-                  sender.sendMessage("§c控制台必须指定玩家: /" + label + " book " + enchant.id() + " " + level + " <玩家>");
-                  return;
-               }
+            if (this.checkLevelPermission(sender, enchant, level)) {
+               Player target;
+               if (playerName != null) {
+                  if ((!(sender instanceof Player self) || !self.getName().equalsIgnoreCase(playerName))
+                     && !this.has(sender, "moreenchant.command.book.others")) {
+                     return;
+                  }
 
-               target = player;
-            }
+                  target = Bukkit.getPlayerExact(playerName);
+                  if (target == null) {
+                     sender.sendMessage("§c玩家不在线: " + playerName);
+                     return;
+                  }
+               } else {
+                  if (!(sender instanceof Player player)) {
+                     sender.sendMessage("§c控制台必须指定玩家: /" + label + " book " + enchant.id() + " " + level + " <玩家>");
+                     return;
+                  }
 
-            ItemStack book = this.plugin.store().createBook(enchant.id(), Math.max(1, level));
-            if (book != null) {
-               Map<Integer, ItemStack> leftover = target.getInventory().addItem(new ItemStack[]{book});
-
-               for (ItemStack rest : leftover.values()) {
-                  target.getWorld().dropItemNaturally(target.getLocation(), rest);
+                  target = player;
                }
 
-               target.sendMessage(
-                  this.plugin
-                     .message("book-received")
-                     .replace("%enchant%", enchant.display())
-                     .replace("%level%", Roman.of(Math.min(level, enchant.maxLevel())))
-               );
-               if (!target.equals(sender)) {
-                  sender.sendMessage("§a已给予 " + target.getName() + " 附魔书 " + enchant.display());
+               ItemStack book = this.plugin.store().createBook(enchant.id(), Math.max(1, level));
+               if (book != null) {
+                  Map<Integer, ItemStack> leftover = target.getInventory().addItem(new ItemStack[]{book});
+
+                  for (ItemStack rest : leftover.values()) {
+                     target.getWorld().dropItemNaturally(target.getLocation(), rest);
+                  }
+
+                  target.sendMessage(
+                     this.plugin
+                        .message("book-received")
+                        .replace("%enchant%", enchant.display())
+                        .replace("%level%", Roman.of(Math.min(level, enchant.maxLevel())))
+                  );
+                  if (!target.equals(sender)) {
+                     sender.sendMessage("§a已给予 " + target.getName() + " 附魔书 " + enchant.display());
+                  }
                }
             }
          }
@@ -168,17 +232,26 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
                      level = Integer.parseInt(args[2]);
                   }
 
-                  if (!enchant.target().accepts(item)) {
-                     player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
-                  } else if (!this.plugin.store().apply(item, enchant.id(), level)) {
-                     player.sendMessage(this.plugin.message("max-level").replace("%enchant%", enchant.display()));
-                  } else {
-                     player.sendMessage(
-                        this.plugin
-                           .message("applied")
-                           .replace("%enchant%", enchant.display())
-                           .replace("%level%", Roman.of(Math.min(level, enchant.maxLevel())))
-                     );
+                  if (this.checkLevelPermission(player, enchant, level)) {
+                     if (!enchant.target().accepts(item)) {
+                        player.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
+                     } else {
+                        int current = this.plugin.store().level(item, enchant.id());
+                        if (!this.plugin.store().apply(item, enchant.id(), level)) {
+                           sender.sendMessage(
+                              current >= enchant.maxLevel()
+                                 ? this.plugin.message("max-level").replace("%enchant%", enchant.display())
+                                 : "§7" + enchant.display() + " 已经是 " + Roman.of(current) + " 级，没有变化。"
+                           );
+                        } else {
+                           player.sendMessage(
+                              this.plugin
+                                 .message("applied")
+                                 .replace("%enchant%", enchant.display())
+                                 .replace("%level%", Roman.of(Math.min(level, enchant.maxLevel())))
+                           );
+                        }
+                     }
                   }
                }
             }
@@ -190,35 +263,182 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
 
    private void refresh(CommandSender sender, String[] args) {
       LoreRefresher refresher = new LoreRefresher(this.plugin);
-      if (args.length >= 2 && (args[1].equalsIgnoreCase("all") || args[1].equals("*"))) {
-         int players = 0;
-         int items = 0;
+      if (args.length < 2
+         || sender instanceof Player self && self.getName().equalsIgnoreCase(args[1])
+         || this.has(sender, "moreenchant.command.refresh.others")) {
+         if (args.length >= 2 && (args[1].equalsIgnoreCase("all") || args[1].equals("*"))) {
+            if (this.has(sender, "moreenchant.command.refresh.all")) {
+               int players = 0;
+               int items = 0;
 
-         for (Player online : Bukkit.getOnlinePlayers()) {
-            items += refresher.refresh(online);
-            players++;
-         }
+               for (Player online : Bukkit.getOnlinePlayers()) {
+                  items += refresher.refresh(online);
+                  players++;
+               }
 
-         sender.sendMessage("§a已刷新 " + players + " 名在线玩家的物品，共 " + items + " 件。");
-      } else {
-         Player target;
-         if (args.length >= 2) {
-            target = Bukkit.getPlayerExact(args[1]);
-            if (target == null) {
-               sender.sendMessage("§c玩家不在线: " + args[1]);
-               return;
+               sender.sendMessage("§a已刷新 " + players + " 名在线玩家的物品，共 " + items + " 件。");
             }
          } else {
-            if (!(sender instanceof Player player)) {
-               sender.sendMessage("§c控制台请指定玩家: /moreenchant refresh <玩家|all>");
-               return;
+            Player target;
+            if (args.length >= 2) {
+               target = Bukkit.getPlayerExact(args[1]);
+               if (target == null) {
+                  sender.sendMessage("§c玩家不在线: " + args[1]);
+                  return;
+               }
+            } else {
+               if (!(sender instanceof Player player)) {
+                  sender.sendMessage("§c控制台请指定玩家: /moreenchant refresh <玩家|all>");
+                  return;
+               }
+
+               target = player;
             }
 
-            target = player;
+            int count = refresher.refresh(target);
+            sender.sendMessage("§a已刷新 " + target.getName() + " 的 " + count + " 件附魔物品。");
+         }
+      }
+   }
+
+   private void edit(CommandSender sender, String[] args, String label, boolean absolute) {
+      String usage = absolute ? "§c用法: /" + label + " set <附魔> <等级> [玩家]" : "§c用法: /" + label + " upgrade <附魔> [级数] [玩家]";
+      if (args.length >= 2 && (!absolute || args.length >= 3)) {
+         CustomEnchant enchant = this.plugin.registry().get(args[1]);
+         if (enchant == null) {
+            sender.sendMessage(this.plugin.message("unknown-enchant").replace("%id%", args[1]));
+         } else {
+            int amount = 1;
+            String playerName = null;
+            if (args.length >= 3) {
+               if (this.isInteger(args[2])) {
+                  amount = Integer.parseInt(args[2]);
+                  if (args.length >= 4) {
+                     playerName = args[3];
+                  }
+               } else {
+                  playerName = args[2];
+               }
+            }
+
+            if (amount <= 0) {
+               sender.sendMessage("§c等级必须是 1 以上的整数。");
+            } else {
+               Player target;
+               if (playerName != null) {
+                  boolean var10000;
+                  label102: {
+                     if (sender instanceof Player self && self.getName().equalsIgnoreCase(playerName)) {
+                        var10000 = true;
+                        break label102;
+                     }
+
+                     var10000 = false;
+                  }
+
+                  boolean isSelf = var10000;
+                  if (!isSelf && !this.has(sender, "moreenchant.command." + (absolute ? "set" : "upgrade") + ".others")) {
+                     return;
+                  }
+
+                  target = Bukkit.getPlayerExact(playerName);
+                  if (target == null) {
+                     sender.sendMessage("§c玩家不在线: " + playerName);
+                     return;
+                  }
+               } else {
+                  if (!(sender instanceof Player player)) {
+                     sender.sendMessage(usage);
+                     return;
+                  }
+
+                  target = player;
+               }
+
+               ItemStack item = target.getInventory().getItemInMainHand();
+               if (item.getType() == Material.AIR) {
+                  sender.sendMessage("§c" + (target.equals(sender) ? "请手持要修改的物品。" : target.getName() + " 主手没有物品。"));
+               } else if (!enchant.target().accepts(item)) {
+                  sender.sendMessage(this.plugin.message("invalid-target").replace("%enchant%", enchant.display()));
+               } else {
+                  int permCap = this.maxLevelFor(sender);
+                  int hardCap = Math.min(enchant.maxLevel(), permCap);
+                  int current = this.plugin.store().level(item, enchant.id());
+                  if (!absolute) {
+                     int wanted = current + amount;
+                     if (wanted > hardCap) {
+                        if (current >= hardCap) {
+                           sender.sendMessage(
+                              current >= enchant.maxLevel()
+                                 ? this.plugin.message("max-level").replace("%enchant%", enchant.display())
+                                 : "§c你的权限上限是 " + Roman.of(permCap) + "，" + enchant.display() + " 已经是 " + Roman.of(current) + " 了。"
+                           );
+                           return;
+                        }
+
+                        wanted = hardCap;
+                        if (permCap < enchant.maxLevel()) {
+                           sender.sendMessage("§7已达你的权限上限 " + Roman.of(permCap) + "（moreenchant.maxlevel." + permCap + "）。");
+                        }
+                     }
+
+                     if (!this.plugin.store().setLevel(item, enchant.id(), wanted)) {
+                        sender.sendMessage("§c升级失败。");
+                     } else {
+                        this.replyEdit(sender, target, enchant, current, wanted);
+                     }
+                  } else if (amount > enchant.maxLevel()) {
+                     sender.sendMessage("§c" + enchant.display() + " 的最高等级是 " + Roman.of(enchant.maxLevel()) + "，不能设置为 " + Roman.of(amount) + "。");
+                  } else if (amount > permCap) {
+                     sender.sendMessage("§c你的权限上限是 " + Roman.of(permCap) + "，不能设置到 " + Roman.of(amount) + "（需要 moreenchant.maxlevel." + amount + "）。");
+                  } else if (!this.plugin.store().setLevel(item, enchant.id(), amount)) {
+                     sender.sendMessage("§c设置失败。");
+                  } else {
+                     this.replyEdit(sender, target, enchant, current, amount);
+                  }
+               }
+            }
+         }
+      } else {
+         sender.sendMessage(usage);
+      }
+   }
+
+   private boolean checkLevelPermission(CommandSender sender, CustomEnchant enchant, int level) {
+      int cap = this.maxLevelFor(sender);
+      if (level <= cap) {
+         return true;
+      } else {
+         sender.sendMessage("§c你的权限上限是 " + Roman.of(cap) + "，不能使用 " + Roman.of(level) + " 级（需要 moreenchant.maxlevel." + level + "）。");
+         return false;
+      }
+   }
+
+   private void replyEdit(CommandSender sender, Player target, CustomEnchant enchant, int from, int to) {
+      String text = "§a"
+         + (target.equals(sender) ? "" : target.getName() + " 的 ")
+         + enchant.display()
+         + " §7"
+         + (from <= 0 ? "无" : Roman.of(from))
+         + " §a→ §e"
+         + Roman.of(to);
+      sender.sendMessage(text);
+      if (!target.equals(sender)) {
+         target.sendMessage(text);
+      }
+   }
+
+   private int maxLevelFor(CommandSender sender) {
+      if (sender.hasPermission("moreenchant.admin")) {
+         return 5;
+      } else {
+         for (int i = 5; i >= 1; i--) {
+            if (sender.hasPermission("moreenchant.maxlevel." + i)) {
+               return i;
+            }
          }
 
-         int count = refresher.refresh(target);
-         sender.sendMessage("§a已刷新 " + target.getName() + " 的 " + count + " 件附魔物品。");
+         return 1;
       }
    }
 
@@ -239,11 +459,33 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
       List<String> out = new ArrayList<>();
       if (args.length == 1) {
-         out.add("list");
-         out.add("book");
-         out.add("apply");
-         out.add("refresh");
-         out.add("reload");
+         if (sender.hasPermission("moreenchant.command.list")) {
+            out.add("list");
+         }
+
+         if (sender.hasPermission("moreenchant.command.book")) {
+            out.add("book");
+         }
+
+         if (sender.hasPermission("moreenchant.command.apply")) {
+            out.add("apply");
+         }
+
+         if (sender.hasPermission("moreenchant.command.set")) {
+            out.add("set");
+         }
+
+         if (sender.hasPermission("moreenchant.command.upgrade")) {
+            out.add("upgrade");
+         }
+
+         if (sender.hasPermission("moreenchant.command.refresh")) {
+            out.add("refresh");
+         }
+
+         if (sender.hasPermission("moreenchant.command.reload")) {
+            out.add("reload");
+         }
       } else if (args.length == 2 && args[0].equalsIgnoreCase("refresh")) {
          out.add("all");
 
@@ -258,15 +500,23 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
          out.add("1");
          out.add("2");
          out.add("3");
+         out.add("4");
+         out.add("5");
 
          for (Player player : Bukkit.getOnlinePlayers()) {
             out.add(player.getName());
          }
-      } else if (args.length == 3 && args[0].equalsIgnoreCase("apply")) {
-         out.add("1");
-         out.add("2");
-         out.add("3");
-      } else if (args.length == 4 && args[0].equalsIgnoreCase("book")) {
+      } else if (args.length == 3 && (args[0].equalsIgnoreCase("apply") || args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("upgrade"))) {
+         for (int i = 1; i <= 5; i++) {
+            out.add(String.valueOf(i));
+         }
+
+         if (args[0].equalsIgnoreCase("set")) {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+               out.add(player.getName());
+            }
+         }
+      } else if (args.length == 4 && (args[0].equalsIgnoreCase("book") || args[0].equalsIgnoreCase("set") || args[0].equalsIgnoreCase("upgrade"))) {
          for (Player player : Bukkit.getOnlinePlayers()) {
             out.add(player.getName());
          }
