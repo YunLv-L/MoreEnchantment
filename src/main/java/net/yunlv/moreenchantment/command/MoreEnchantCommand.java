@@ -6,6 +6,7 @@ import java.util.Locale;
 import java.util.Map;
 import net.yunlv.moreenchantment.MoreEnchantment;
 import net.yunlv.moreenchantment.enchant.CustomEnchant;
+import net.yunlv.moreenchantment.util.LoreRefresher;
 import net.yunlv.moreenchantment.util.Roman;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -46,6 +47,9 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
             case "apply":
                this.apply(sender, args, label);
                break;
+            case "refresh":
+               this.refresh(sender, args);
+               break;
             default:
                this.help(sender, label);
          }
@@ -60,6 +64,7 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
       sender.sendMessage("§e/" + label + " list §7列出所有附魔");
       sender.sendMessage("§e/" + label + " book <附魔> [等级] [玩家] §7获得附魔书");
       sender.sendMessage("§e/" + label + " apply <附魔> [等级] §7应用到主手物品");
+      sender.sendMessage("§e/" + label + " refresh [玩家|all] §7重刷已有物品的附魔说明");
       sender.sendMessage("§e/" + label + " reload §7重载配置");
       sender.sendMessage("§7应用方式: 铁砧(书+物品) / 潜行右键(副手书+主手物品)");
       sender.sendMessage("§8§m                                       ");
@@ -183,6 +188,40 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
       }
    }
 
+   private void refresh(CommandSender sender, String[] args) {
+      LoreRefresher refresher = new LoreRefresher(this.plugin);
+      if (args.length >= 2 && (args[1].equalsIgnoreCase("all") || args[1].equals("*"))) {
+         int players = 0;
+         int items = 0;
+
+         for (Player online : Bukkit.getOnlinePlayers()) {
+            items += refresher.refresh(online);
+            players++;
+         }
+
+         sender.sendMessage("§a已刷新 " + players + " 名在线玩家的物品，共 " + items + " 件。");
+      } else {
+         Player target;
+         if (args.length >= 2) {
+            target = Bukkit.getPlayerExact(args[1]);
+            if (target == null) {
+               sender.sendMessage("§c玩家不在线: " + args[1]);
+               return;
+            }
+         } else {
+            if (!(sender instanceof Player player)) {
+               sender.sendMessage("§c控制台请指定玩家: /moreenchant refresh <玩家|all>");
+               return;
+            }
+
+            target = player;
+         }
+
+         int count = refresher.refresh(target);
+         sender.sendMessage("§a已刷新 " + target.getName() + " 的 " + count + " 件附魔物品。");
+      }
+   }
+
    private boolean isInteger(String text) {
       if (text != null && !text.isEmpty()) {
          for (char c : text.toCharArray()) {
@@ -203,7 +242,14 @@ public final class MoreEnchantCommand implements CommandExecutor, TabCompleter {
          out.add("list");
          out.add("book");
          out.add("apply");
+         out.add("refresh");
          out.add("reload");
+      } else if (args.length == 2 && args[0].equalsIgnoreCase("refresh")) {
+         out.add("all");
+
+         for (Player player : Bukkit.getOnlinePlayers()) {
+            out.add(player.getName());
+         }
       } else if (args.length == 2 && !args[0].equalsIgnoreCase("list") && !args[0].equalsIgnoreCase("reload")) {
          for (CustomEnchant enchant : this.plugin.registry().all()) {
             out.add(enchant.id());

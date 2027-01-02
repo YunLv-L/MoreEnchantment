@@ -6,6 +6,7 @@ import net.yunlv.moreenchantment.item.EnchantStore;
 import net.yunlv.moreenchantment.listener.AcquisitionListener;
 import net.yunlv.moreenchantment.listener.ApplyListener;
 import net.yunlv.moreenchantment.listener.CombatListener;
+import net.yunlv.moreenchantment.listener.LoreRefreshListener;
 import net.yunlv.moreenchantment.listener.ToolListener;
 import net.yunlv.moreenchantment.util.Cooldown;
 import net.yunlv.moreenchantment.util.HomingArrows;
@@ -31,6 +32,7 @@ public final class MoreEnchantment extends JavaPlugin {
       Bukkit.getPluginManager().registerEvents(new ToolListener(this), this);
       Bukkit.getPluginManager().registerEvents(new ApplyListener(this), this);
       Bukkit.getPluginManager().registerEvents(new AcquisitionListener(this), this);
+      Bukkit.getPluginManager().registerEvents(new LoreRefreshListener(this), this);
       MoreEnchantCommand command = new MoreEnchantCommand(this);
       PluginCommand pluginCommand = this.getCommand("moreenchant");
       if (pluginCommand != null) {

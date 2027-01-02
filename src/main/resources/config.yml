@@ -19,6 +19,8 @@ settings:
   grindstone-support: true
   # 砂轮剥离后是否把附魔书退还给玩家
   grindstone-returns-books: true
+  # 玩家进服时自动把已有物品的附魔 lore 重刷一遍（插件升级后老物品也能带说明）
+  refresh-lore-on-join: true
 
 # 附魔书的来源（三处独立的随机概率，0 表示关闭）
 sources:
