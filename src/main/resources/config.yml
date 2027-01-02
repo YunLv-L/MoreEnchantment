@@ -184,6 +184,10 @@ enchantments:
     enabled: true
     turn-per-level: 0.06
     range: 14
+    # 箭矢出手后多少毫秒内不做修正，避免刚离弦就被拐向贴身的自己人
+    grace-ms: 120
+    # 射手身边这个半径内（格）的生物不会被锁定为目标
+    shooter-safe-radius: 2.0
   # 工具：连锁破坏相邻同种方块（矿石 / 原木）
   chainmine:
     enabled: true
