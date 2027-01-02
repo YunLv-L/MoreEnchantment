@@ -1,6 +1,7 @@
 package net.yunlv.moreenchantment.listener;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.yunlv.moreenchantment.MoreEnchantment;
@@ -22,6 +23,7 @@ import org.bukkit.inventory.AnvilInventory;
 import org.bukkit.inventory.GrindstoneInventory;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.EnchantmentStorageMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -45,22 +47,95 @@ public final class ApplyListener implements Listener {
       ItemStack first = inventory.getItem(0);
       ItemStack second = inventory.getItem(1);
       if (!isEmpty(first) && !isEmpty(second)) {
-         if (this.plugin.store().readBook(first) != null || this.plugin.store().readBook(second) != null) {
-            event.setResult(this.computeResult(first, second));
+         EnchantStore.BookRef bookFirst = this.plugin.store().readBook(first);
+         EnchantStore.BookRef bookSecond = this.plugin.store().readBook(second);
+         if (bookFirst == null && bookSecond == null) {
+            if (!this.plugin.store().read(first).isEmpty() || !this.plugin.store().read(second).isEmpty()) {
+               event.setResult(this.mergeItems(first, second, event.getResult()));
+            }
+         } else {
+            event.setResult(this.computeResult(first, second, event.getResult()));
          }
       }
    }
 
-   private ItemStack computeResult(ItemStack first, ItemStack second) {
+   private ItemStack computeResult(ItemStack first, ItemStack second, ItemStack vanilla) {
       EnchantStore.BookRef bookFirst = this.plugin.store().readBook(first);
       EnchantStore.BookRef bookSecond = this.plugin.store().readBook(second);
-      if (bookFirst != null && bookSecond != null) {
+      if (bookFirst == null && bookSecond == null) {
+         return this.mergeItems(first, second, vanilla);
+      } else if (bookFirst != null && bookSecond != null) {
          return this.mergeBooks(bookFirst, bookSecond);
       } else if (bookFirst != null) {
          return this.applyToItem(second, bookFirst);
       } else {
          return bookSecond != null ? this.applyToItem(first, bookSecond) : null;
       }
+   }
+
+   private ItemStack mergeItems(ItemStack first, ItemStack second, ItemStack vanilla) {
+      if (first.getType() != second.getType()) {
+         return null;
+      } else {
+         Map<String, Integer> left = this.plugin.store().read(first);
+         Map<String, Integer> right = this.plugin.store().read(second);
+         if (left.isEmpty() && right.isEmpty()) {
+            return null;
+         } else {
+            Map<String, Integer> merged = new LinkedHashMap<>(left);
+
+            for (Entry<String, Integer> entry : right.entrySet()) {
+               String id = entry.getKey();
+               int incoming = entry.getValue();
+               int current = merged.getOrDefault(id, 0);
+               CustomEnchant enchant = this.plugin.registry().get(id);
+               int maxLevel = enchant == null ? 5 : enchant.maxLevel();
+               int level;
+               if (current <= 0) {
+                  level = incoming;
+               } else if (current == incoming) {
+                  level = current + 1;
+               } else {
+                  level = Math.max(current, incoming);
+               }
+
+               merged.put(id, Math.max(1, Math.min(level, maxLevel)));
+            }
+
+            ItemStack result = vanilla != null ? vanilla.clone() : first.clone();
+            if (vanilla == null) {
+               this.repairDurability(result, first, second);
+            }
+
+            this.plugin.store().clear(result);
+            ItemMeta meta = result.getItemMeta();
+            if (meta == null) {
+               return null;
+            } else {
+               this.plugin.store().write(meta, merged);
+               result.setItemMeta(meta);
+               this.plugin.store().refreshLore(result);
+               return result;
+            }
+         }
+      }
+   }
+
+   private void repairDurability(ItemStack result, ItemStack first, ItemStack second) {
+      int maxDurability = result.getType().getMaxDurability();
+      if (maxDurability > 0) {
+         ItemMeta meta = result.getItemMeta();
+         if (meta instanceof Damageable damageable) {
+            int rest = maxDurability - this.damageOf(first, maxDurability) + (maxDurability - this.damageOf(second, maxDurability));
+            int remaining = Math.min(maxDurability, Math.max(0, rest));
+            damageable.setDamage(maxDurability - remaining);
+            result.setItemMeta(meta);
+         }
+      }
+   }
+
+   private int damageOf(ItemStack item, int maxDurability) {
+      return item.getItemMeta() instanceof Damageable damageable ? Math.min(maxDurability, damageable.getDamage()) : 0;
    }
 
    private ItemStack mergeBooks(EnchantStore.BookRef a, EnchantStore.BookRef b) {
@@ -122,32 +197,37 @@ public final class ApplyListener implements Listener {
       if (event.getRawSlot() == 2) {
          ItemStack first = inventory.getItem(0);
          ItemStack second = inventory.getItem(1);
-         if (this.plugin.store().readBook(first) != null || this.plugin.store().readBook(second) != null) {
-            event.setCancelled(true);
-            ItemStack result = inventory.getItem(2);
-            if (isEmpty(result)) {
-               result = this.computeResult(first, second);
-            }
+         if (!isEmpty(first) && !isEmpty(second)) {
+            if (this.plugin.store().readBook(first) != null
+               || this.plugin.store().readBook(second) != null
+               || !this.plugin.store().read(first).isEmpty()
+               || !this.plugin.store().read(second).isEmpty()) {
+               event.setCancelled(true);
+               ItemStack result = inventory.getItem(2);
+               if (isEmpty(result)) {
+                  result = this.computeResult(first, second, null);
+               }
 
-            if (isEmpty(result)) {
-               player.sendMessage(this.explainFailure(first, second));
-            } else {
-               int cost = Math.max(0, this.plugin.integer("settings.anvil-level-cost", 0));
-               if (cost > 0 && player.getLevel() < cost) {
-                  player.sendMessage("§c经验等级不足：本次应用需要 " + cost + " 级。");
-               } else if (!event.isShiftClick() && !isEmpty(event.getCursor())) {
-                  player.sendMessage("§c请先清空光标上的物品再取结果。");
+               if (isEmpty(result)) {
+                  player.sendMessage(this.explainFailure(first, second));
                } else {
-                  if (cost > 0) {
-                     player.giveExpLevels(-cost);
-                  }
+                  int cost = Math.max(0, this.plugin.integer("settings.anvil-level-cost", 0));
+                  if (cost > 0 && player.getLevel() < cost) {
+                     player.sendMessage("§c经验等级不足：本次应用需要 " + cost + " 级。");
+                  } else if (!event.isShiftClick() && !isEmpty(event.getCursor())) {
+                     player.sendMessage("§c请先清空光标上的物品再取结果。");
+                  } else {
+                     if (cost > 0) {
+                        player.giveExpLevels(-cost);
+                     }
 
-                  this.deliver(player, result, event.isShiftClick(), event);
-                  inventory.setItem(0, null);
-                  inventory.setItem(1, null);
-                  inventory.setItem(2, null);
-                  player.updateInventory();
-                  player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8F, 1.1F);
+                     this.deliver(player, result, event.isShiftClick(), event);
+                     inventory.setItem(0, null);
+                     inventory.setItem(1, null);
+                     inventory.setItem(2, null);
+                     player.updateInventory();
+                     player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, 0.8F, 1.1F);
+                  }
                }
             }
          }
@@ -226,7 +306,9 @@ public final class ApplyListener implements Listener {
    private String explainFailure(ItemStack first, ItemStack second) {
       EnchantStore.BookRef a = this.plugin.store().readBook(first);
       EnchantStore.BookRef b = this.plugin.store().readBook(second);
-      if (a != null && b != null) {
+      if (a == null && b == null) {
+         return first.getType() != second.getType() ? "§c两件物品类型不同，不能合并。" : "§c两件物品没有可合并的自定义附魔。";
+      } else if (a != null && b != null) {
          return a.id.equals(b.id) ? this.plugin.message("max-level").replace("%enchant%", a.id) : "§c两本书的附魔种类不同，不能合并。";
       } else {
          EnchantStore.BookRef book = a != null ? a : b;
