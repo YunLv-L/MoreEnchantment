@@ -57,7 +57,10 @@ public final class Frost extends CustomEnchant {
 
          Particle snow = Compat.particle("SNOWFLAKE", "SNOW_SHOVEL");
          if (snow != null) {
-            victim.getWorld().spawnParticle(snow, victim.getLocation().add(0.0, 1.0, 0.0), 12 + level * 4, 0.4, 0.6, 0.4, 0.02);
+            try {
+               victim.getWorld().spawnParticle(snow, victim.getLocation().add(0.0, 1.0, 0.0), 12 + level * 4, 0.4, 0.6, 0.4, 0.02);
+            } catch (Throwable var9) {
+            }
          }
 
          try {

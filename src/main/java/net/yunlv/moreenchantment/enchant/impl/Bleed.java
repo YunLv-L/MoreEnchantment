@@ -31,13 +31,23 @@ public final class Bleed extends CustomEnchant {
          + " 点真实伤害";
    }
 
+   private void spawnSafely(LivingEntity victim, Particle particle, int count, double offsetX, double offsetY, double offsetZ) {
+      if (particle != null) {
+         try {
+            victim.getWorld().spawnParticle(particle, victim.getLocation().add(0.0, 1.0, 0.0), count, offsetX, offsetY, offsetZ, 0.0);
+         } catch (Throwable var11) {
+         }
+      }
+   }
+
    @Override
    public void onAttack(Player attacker, LivingEntity victim, int level, EntityDamageByEntityEvent event) {
       if (!(ThreadLocalRandom.current().nextDouble() >= this.chance(level))) {
          int ticks = Math.max(1, this.integer("ticks", 6));
          double perTick = this.num("damage-per-level", 0.3) * (double)level;
          int interval = Math.max(1, this.integer("interval-ticks", 10));
-         Particle dust = Compat.particle("DUST", "REDSTONE");
+         Particle indicator = Compat.particle("DAMAGE_INDICATOR", "DAMAGE_INDICATOR");
+         Particle crit = Compat.particle("CRIT", "CRIT");
 
          for (int i = 1; i <= ticks; i++) {
             int step = i;
@@ -46,12 +56,9 @@ public final class Bleed extends CustomEnchant {
                   double health = victim.getHealth();
                   if (!(health <= 0.0)) {
                      victim.setHealth(Math.max(0.0, health - perTick));
-                     if (dust != null) {
-                        victim.getWorld().spawnParticle(dust, victim.getLocation().add(0.0, 1.2, 0.0), 6, 0.2, 0.2, 0.2, 0.0);
-                     }
-
+                     this.spawnSafely(victim, indicator, 4, 0.15, 0.2, 0.3);
                      if (step == ticks) {
-                        victim.getWorld().spawnParticle(Compat.particle("CRIT", "CRIT"), victim.getLocation().add(0.0, 1.0, 0.0), 5);
+                        this.spawnSafely(victim, crit, 6, 0.2, 1.0, 0.2);
                      }
                   }
                }
